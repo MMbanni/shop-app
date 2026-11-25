@@ -16,6 +16,8 @@ import { ContactPage } from "./pages/ContactPage";
 import { ProductPage } from "./pages/ProductPage";
 import { AccountPage } from "./pages/AccountPage";
 import { OrderDetailsPage } from "./pages/OrderDetailsPage";
+import { OrderHistoryPage } from "./pages/OrderHistoryPage";
+import { UserInfoPage } from "./pages/UserInfoPage";
 
 
 export function App() {
@@ -24,7 +26,11 @@ export function App() {
       <Navbar />
       <Routes>
         <Route path="/account" element={<ProtectedRoute><AccountPage /></ProtectedRoute>} />
+        <Route path="/account/info" element={<ProtectedRoute><UserInfoPage/></ProtectedRoute>} />
+
+        <Route path="/account/orders/" element={<ProtectedRoute><OrderHistoryPage /></ProtectedRoute>} />
         <Route path="/account/orders/:id" element={<ProtectedRoute><OrderDetailsPage /></ProtectedRoute>} />
+
 
         <Route path="/" element={<HomePage />} />
         <Route path="/products" element={<ProductsPage />} />

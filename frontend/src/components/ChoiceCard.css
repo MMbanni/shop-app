@@ -1,0 +1,75 @@
+.choice-card {
+    position: relative;
+    gap: 8px;   
+    
+    min-height: 200px;
+    padding: 32px;
+    background-color: #151d2b;
+    color: #eef2ff;
+    border: 1px solid rgba(255, 255, 255, 0.09);
+    border-radius: 18px;
+
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    align-items: flex-start;
+
+    cursor: pointer;
+
+    transition: transform 0.25s ease,
+                background-color 0.25s ease,
+                border-color 0.25s ease,
+                box-shadow 0.25s ease;
+}
+
+.choice-card:hover {
+    background-color: #1d293b;
+    border-color: #6366f1;
+    transform: scale(1.025);
+    box-shadow: 0 12px 30px rgba(0, 0, 0, 0.2);
+}
+
+.choice-card h2 {
+    font-size: 1.4rem;
+    margin: 0 0 8px;
+}
+
+.choice-card p {
+    color: #94a3b8;
+    font-size: 0.95rem;
+    margin: 0;
+}
+
+.choice-icon {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+
+    width: 48px;
+    height: 48px;
+    border-radius: 12px;
+
+    background: rgba(99, 102, 241, 0.15);
+    color: #a5b4fc;
+
+    margin-bottom: 12px;
+}
+
+.choice-icon svg {
+    width: 26px;
+    height: 26px;
+}
+
+.choice-arrow {
+    position: absolute;
+    top: 24px;
+    right: 24px;
+
+    color: #94a3b8;
+    transition: transform 0.25s ease, color 0.25s ease;
+}
+
+.choice-card:hover .choice-arrow {
+    transform: translateX(5px);
+    color: #a5b4fc;
+}

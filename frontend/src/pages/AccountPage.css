@@ -237,3 +237,14 @@
     grid-column: 1 / -1;
   }
 }
+
+
+.choice-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(min(280px, 100%), 1fr));
+    gap: 24px;
+}
+.account-heading .account-subtitle {
+    color: #94a3b8;
+    margin: 10px 0 32px;
+}
