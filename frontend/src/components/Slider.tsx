@@ -1,5 +1,5 @@
 import React, { useRef, useState } from "react";
-import "./filter.css"
+import "./ProductFilter.css"
 import { PriceRange } from "../pages/ProductsPage";
 
 type SliderProps = {

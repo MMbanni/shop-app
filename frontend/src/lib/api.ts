@@ -1,4 +1,4 @@
-import type { ApiErrorResponse, AdminProductTab, Cart, AdminProduct, Product, ProductStatus, User, AdminUserTab, UpdateUserStatusRequest, Order } from "../types";
+import type { ApiErrorResponse, AdminProductTab, Cart, AdminProduct, Product, ProductStatus, User, AdminUserTab, UpdateUserStatusRequest, Order, LoginEntry, ActivityEntry } from "../types";
 import type { AddProductsRequest, UpdateProductsRequest, CheckoutResponse, LoginResponse } from "../dto/";
 
 import { getToken } from "./token";
@@ -245,8 +245,16 @@ export const api = {
 
   orderDetails(id: string) {
     return request<OrderDetails>(`/orders/me/${encodeURIComponent(id)}`)
-  }
-  ,
+  },
+
+  loginHistory(page:number, admin=false) {
+    return request<LoginEntry[]>(`${admin?"/admin":"/users/me"}/login-history?page=${page}`)
+},
+  activity (page:number) {
+    return request<ActivityEntry[]>(`/admin/activity?page=${page}`)
+  },
+
+
 
 
 

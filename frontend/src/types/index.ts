@@ -4,3 +4,4 @@ export type {AdminProduct, Product, ProductStatus, ProductForm, ProductFormError
 export type {Cart, CartItem} from "./cart";
 export type {Order, OrderStatus, OrderItemDto, OrderDetails} from "./order";
 export type {ApiErrorResponse, CartItemProblem, ValidationFieldError} from "./error";
+export type {LoginEntry, ActivityEntry} from "./history";
