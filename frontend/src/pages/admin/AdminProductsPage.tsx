@@ -319,7 +319,7 @@ export function AdminProductsPage() {
                   name="name"
                   value={newProduct.name}
                   onChange={handleAddProductChange}
-                  placeholder="Product name"
+                  placeholder="Name"
                 />
                 {handleAddProductErrors("name")}
 
