@@ -41,10 +41,17 @@ export function CheckoutSuccessPage() {
         setOrderInfo(response);
         setError(null);
 
-        if (response.status === "PENDING") {
+        if (response.reviewNeededAt != null) {
+          return;
+        }
+
+        if (response.status === "PAID") {
           void queryClient.invalidateQueries({ queryKey: ["cart"] });
           void queryClient.invalidateQueries({ queryKey: ["products"] });
-        } else if (response.reviewNeededAt == null) {
+          return;
+        } 
+        
+        if (response.status === "PENDING") {
           if (attempts >= 20) {
             setError(
               "Payment confirmation is taking longer than expected. " +
