@@ -7,5 +7,6 @@ public record OrderItemDto(
         String name,
         int quantity,
         BigDecimal unitPrice,
-        BigDecimal lineTotal
+        BigDecimal lineTotal,
+        String imageUrl
 ) {}

@@ -424,7 +424,12 @@ public class CheckoutTransactions {
         for (ProductReservation reservation : reservations) {
             Product product = reservation.product();
             product.decreaseStock(reservation.quantity());
-            order.addItem(new OrderItem(reservation.sourceCartItemId(), product.getId(), product.getName(),
+
+            String imageUrl = product.getImages().isEmpty()
+                    ? null
+                    : product.getImages().get(0).getUrl();
+
+            order.addItem(new OrderItem(reservation.sourceCartItemId(), product.getId(), product.getName(), imageUrl,
                     reservation.quantity(), reservation.unitPrice()));
         }
         return orderRepository.save(order);

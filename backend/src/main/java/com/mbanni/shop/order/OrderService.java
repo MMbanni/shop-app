@@ -5,6 +5,8 @@ import com.mbanni.shop.common.exception.ErrorCode;
 import com.mbanni.shop.order.dto.OrderDetailsDto;
 import com.mbanni.shop.order.dto.OrderItemDto;
 import com.mbanni.shop.order.dto.OrderSummaryDto;
+import com.mbanni.shop.order.mapper.OrderMapper;
+import org.springframework.data.domain.PageRequest;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
@@ -14,9 +16,11 @@ import java.util.List;
 public class OrderService {
 
     private final OrderRepository orderRepository;
+    private final OrderMapper orderMapper;
 
-    public OrderService(OrderRepository orderRepository) {
+    public OrderService(OrderRepository orderRepository, OrderMapper orderMapper) {
         this.orderRepository = orderRepository;
+        this.orderMapper = orderMapper;
     }
 
     public Order getOrder(Long userId, String sessionId) {
@@ -29,19 +33,12 @@ public class OrderService {
         Order order = orderRepository.findByIdAndUser_Id(orderId, userId)
                 .orElseThrow(() -> new BusinessException(ErrorCode.ORDER_NOT_FOUND));
 
-        return new OrderDetailsDto(
-                order.getId(),
-                order.getStatus(),
-                order.getCreatedAt(),
-                order.getPaidAt(),
-                order.getTotal(),
-                order.getItems().stream().map(i -> new OrderItemDto(i.getProductIdSnapshot(), i.getProductNameSnapshot(),
-                        i.getQuantity(), i.getPrice(), i.getLineTotal())).toList());
+        return orderMapper.toDetails(order);
     }
 
     @Transactional(readOnly = true)
-    public List<OrderSummaryDto> history(long userId, int page) {
-        return orderRepository.findByUser_IdOrderByIdDesc(userId, org.springframework.data.domain.PageRequest.of(page, 10))
-                .stream().map(order -> new OrderSummaryDto(order.getId(), order.getStatus().name(), order.getCreatedAt(), order.getTotal())).toList();
+    public List<OrderDetailsDto> history(long userId, int page) {
+        return orderRepository.findByUser_IdOrderByIdDesc(userId, PageRequest.of(page, 10))
+                .stream().map(orderMapper::toDetails).toList();
     }
 }

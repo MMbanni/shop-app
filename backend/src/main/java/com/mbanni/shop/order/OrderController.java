@@ -3,6 +3,7 @@ package com.mbanni.shop.order;
 import com.mbanni.shop.order.dto.OrderDetailsDto;
 import com.mbanni.shop.order.dto.OrderResponseDto;
 import com.mbanni.shop.order.dto.OrderSummaryDto;
+import com.mbanni.shop.order.mapper.OrderMapper;
 import com.mbanni.shop.payment.PaymentService;
 import org.springframework.security.core.Authentication;
 import org.springframework.web.bind.annotation.*;
@@ -13,10 +14,12 @@ import java.util.List;
 @RequestMapping("/orders")
 public class OrderController {
     private final OrderService orderService;
+    private final OrderMapper orderMapper;
     private final PaymentService paymentService;
 
-    public OrderController(OrderService orderService, PaymentService paymentService) {
+    public OrderController(OrderService orderService, OrderMapper orderMapper, PaymentService paymentService) {
         this.orderService = orderService;
+        this.orderMapper = orderMapper;
         this.paymentService = paymentService;
     }
 
@@ -48,7 +51,7 @@ public class OrderController {
     }
 
     @GetMapping("/me")
-    public List<OrderSummaryDto> history(Authentication auth, @RequestParam(defaultValue = "0") int page) {
+    public List<OrderDetailsDto> history(Authentication auth, @RequestParam(defaultValue = "0") int page) {
         if (page < 0)
             throw new org.springframework.web.server.ResponseStatusException(org.springframework.http.HttpStatus.BAD_REQUEST);
         return orderService.history(Long.parseLong(auth.getName()), page);
@@ -57,6 +60,7 @@ public class OrderController {
     @GetMapping("/me/{orderId}")
     public OrderDetailsDto details(@PathVariable long orderId, Authentication auth) {
         return orderService.details(Long.parseLong(auth.getName()), orderId);
+
     }
 
 

@@ -24,6 +24,10 @@ public class OrderItem {
     private Long sourceCartItemId;
     private Long productIdSnapshot;
     private String productNameSnapshot;
+
+    @Column(name = "product_image_url_snapshot", length = URL_MAX_LENGTH)
+    private String productImageUrlSnapshot;
+
     private int quantity;
 
     @Column(nullable = false, precision = PRICE_PRECISION, scale = SCALE)
@@ -35,13 +39,14 @@ public class OrderItem {
     protected OrderItem() {
     }
 
-    public OrderItem(Long sourceCartItemId,Long productIdSnapshot, String productNameSnapshot, int quantity, BigDecimal price) {
+    public OrderItem(Long sourceCartItemId,Long productIdSnapshot, String productNameSnapshot, String productImageUrlSnapshot, int quantity, BigDecimal price) {
         if (quantity < 1) {
             throw new BusinessException(ErrorCode.INVALID_QUANTITY);
         }
         this.sourceCartItemId=sourceCartItemId;
         this.productIdSnapshot = productIdSnapshot;
         this.productNameSnapshot = productNameSnapshot;
+        this.productImageUrlSnapshot = productImageUrlSnapshot;
         this.quantity = quantity;
         this.price = price;
         this.lineTotal = price.multiply(BigDecimal.valueOf(quantity));
@@ -65,6 +70,10 @@ public class OrderItem {
 
     public String getProductNameSnapshot() {
         return productNameSnapshot;
+    }
+
+    public String getProductImageUrlSnapshot() {
+        return productImageUrlSnapshot;
     }
 
     public int getQuantity() {
