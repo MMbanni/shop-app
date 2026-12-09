@@ -240,7 +240,7 @@ export const api = {
   },
 
   myOrders(page: number) {
-    return request<{ id: number; status: string; createdAt: string; total: number }[]>(`/orders/me?page=${page}`)
+    return request<OrderDetails[]>(`/orders/me?page=${page}`)
   },
 
   orderDetails(id: string) {

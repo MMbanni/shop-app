@@ -1,0 +1,204 @@
+.order-history-page {
+  min-width: 0;
+}
+
+.order-history-back {
+  display: inline-block;
+  color: #8ce5df;
+  margin-bottom: 1.25rem;
+}
+
+.order-history-back:hover {
+  text-decoration: underline;
+}
+
+.order-history-heading {
+  margin-bottom: 1.75rem;
+}
+
+.order-history-heading h1 {
+  margin: 0 0 .6rem;
+  font-size: clamp(2rem, 4vw, 2.75rem);
+}
+
+.order-history-heading p {
+  margin: 0;
+  color: #b4c0d2;
+  line-height: 1.6;
+}
+
+.order-history-list,
+.order-history-items {
+  list-style: none;
+  padding: 0;
+  margin: 0;
+}
+
+.order-history-list {
+  display: grid;
+  gap: 1.5rem;
+}
+
+.order-history-card {
+  min-width: 0;
+  overflow: hidden;
+  background: #101827;
+  border: 1px solid #344154;
+  border-radius: 1rem;
+}
+
+.order-history-card-header {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 1.25rem;
+  padding: 1.15rem 1.4rem;
+  background: #182233;
+  border-bottom: 1px solid #344154;
+}
+
+.order-history-meta {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 1rem 2rem;
+  margin: 0;
+}
+
+.order-history-meta > div {
+  display: grid;
+  align-content: start;
+  gap: .45rem;
+}
+
+.order-history-meta dt {
+  font-size: .8rem;
+  color: #b4c0d2;
+}
+
+.order-history-meta dd {
+  margin: 0;
+  font-weight: 600;
+}
+
+.order-history-status {
+  font-size: .8rem;
+  padding: .2rem .55rem;
+  background: #263d4d;
+  border: 1px solid #4e777c;
+  border-radius: 999px;
+}
+
+.order-history-order-link {
+  display: grid;
+  gap: .5rem;
+  font-size: .9rem;
+}
+
+.order-history-order-link > span {
+  color: #b4c0d2;
+}
+
+.order-history-order-link a {
+  color: #8ce5df;
+  font-weight: 600;
+}
+
+.order-history-order-link a:hover,
+.order-history-item-info a:hover {
+  text-decoration: underline;
+}
+
+.order-history-items {
+  padding: 0 1.4rem;
+}
+
+.order-history-item {
+  display: grid;
+  grid-template-columns: 88px minmax(0, 1fr) auto;
+  align-items: center;
+  gap: 1.1rem;
+  padding: 1.4rem 0;
+}
+
+.order-history-item + .order-history-item {
+  border-top: 1px solid #344154;
+}
+
+.order-history-item-info {
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+
+.order-history-item-info a {
+  font-weight: 700;
+  line-height: 1.5;
+}
+
+.order-history-item-info p {
+  margin: .35rem 0 0;
+  color: #b4c0d2;
+  font-size: .9rem;
+}
+
+.order-history-line-total {
+  white-space: nowrap;
+}
+
+.order-history-empty {
+  padding: 2rem;
+  border: 1px solid #344154;
+  border-radius: 1rem;
+  background: #101827;
+}
+
+.order-history-empty h2 {
+  margin: 0 0 .65rem;
+}
+
+.order-history-empty p {
+  color: #b4c0d2;
+  line-height: 1.6;
+}
+
+.order-history-pagination {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 1rem;
+  margin-top: 1.5rem;
+}
+
+.order-history-error {
+  color: #fecaca;
+}
+
+@media (max-width: 600px) {
+  .order-history-card-header {
+    padding: 1rem;
+  }
+
+  .order-history-meta {
+    gap: 1rem;
+  }
+
+  .order-history-items {
+    padding: 0 1rem;
+  }
+
+  .order-history-item {
+    grid-template-columns: 88px minmax(0, 1fr);
+    gap: .8rem;
+  }
+
+  .order-history-line-total {
+    grid-column: 2;
+  }
+}
+
+@media (max-width: 480px) {
+  .order-history-item {
+    grid-template-columns: 64px minmax(0, 1fr);
+  }
+}

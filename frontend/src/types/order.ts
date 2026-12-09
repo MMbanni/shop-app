@@ -11,6 +11,7 @@ export type OrderItemDto = {
   quantity: number;
   unitPrice: number;
   lineTotal: number;
+  imageUrl: string | null;
 };
 
 export type OrderDetails = {

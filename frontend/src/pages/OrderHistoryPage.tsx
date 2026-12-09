@@ -4,15 +4,16 @@ import { useAuth } from "../context/AuthContext";
 import { api } from "../lib/api";
 import { getErrorMessage, getFieldErrors } from "../lib/ApiError";
 import { money } from "../lib/money";
-import "./AccountPage.css";
+import "./OrderHistoryPage.css";
 import { Link } from "react-router-dom";
+import { OrderItemImage } from "../components/OrderItemImage";
 
 export function OrderHistoryPage() {
   const { user } = useAuth();
-  return user ? <Account key={user.id} id={user.id} /> : null;
+  return user ? <OrderHistory key={user.id} id={user.id} /> : null;
 }
 
-function Account({ id }: { id: number }) {
+function OrderHistory({ id }: { id: number }) {
 
   const [page, setPage] = useState(0);
 
@@ -22,10 +23,14 @@ function Account({ id }: { id: number }) {
   });
 
   return (
-    <main className="page-shell narrow account-page">
+    <main className="page-shell narrow order-history-page">
+      <Link className="order-history-back" to="/account">← My account</Link>
       
-      <section className="account-card account-orders">
-        <h2>Order history</h2>
+      <header className="order-history-heading">
+        <h1>Your orders</h1>
+        <p>View your purchases and open an order for the full price breakdown.</p>
+      </header>
+
 
         {orders.isPending && <p role="status">Loading orders…</p>}
 
@@ -34,44 +39,52 @@ function Account({ id }: { id: number }) {
         )}
 
         {orders.data?.length === 0 && (
-          <div className="account-empty">
-            <p>
-              { page === 0
-                ? "You have no orders yet."
-                : "No older orders." }
-            </p>
-
-            {page === 0 && (
-              <Link className="account-text-button" to="/products">
-                Browse products
-              </Link>
-            )}
-          </div>
+          <section className="order-history-empty">
+          <h2>{page === 0 ? "No orders yet" : "No older orders"}</h2>
+          <p>{page === 0 ? "Your purchases will appear here." : "Return to the previous page to see your orders."}</p>
+          {page === 0 && <Link className="button" to="/products">Browse products</Link>}
+        </section>
         )}
 
         {!!orders.data?.length && (
-          <ul className="account-order-list">
+          <ul className="order-history-list">
             {orders.data.map(order => (
-              <li key={order.id}>
-                <div>
-                  <Link to={`/account/orders/${order.id}`}>Order #{order.id} →</Link>
-                  <time dateTime={order.createdAt}>
-                    {new Date(order.createdAt).toLocaleDateString()}
-                  </time>
+              <li key={order.id} className="order-history-card">
+                <div className="order-history-card-header">
+                <dl className="order-history-meta">
+                  <div>
+                    <dt>Order placed</dt>
+                    <dd><time dateTime={order.createdAt}>{new Date(order.createdAt).toLocaleDateString()}</time></dd>
+                  </div>
+                  <div><dt>Total</dt><dd>{money(order.total)}</dd></div>
+                  <div><dt>Status</dt><dd><span className="order-history-status">{order.status}</span></dd></div>
+                </dl>
+                <div className="order-history-order-link">
+                  <span>Order #{order.id}</span>
+                  <Link to={`/account/orders/${order.id}`}>View order →</Link>
                 </div>
+              </div>
 
-                <span className="account-order-status">
-                  {order.status}
-                </span>
-
-                <strong>{money(order.total)}</strong>
-              </li>
+              <ul className="order-history-items">
+                {order.items.map((item, index) => (
+                  <li key={`${item.productId}-${index}`} className="order-history-item">
+                    <OrderItemImage src={item.imageUrl} name={item.name} />
+                    <div className="order-history-item-info">
+                      <Link to={`/products/${item.productId}`}>{item.name}</Link>
+                      <p>Quantity: {item.quantity}</p>
+                      <p>{money(item.unitPrice)} each</p>
+                    </div>
+                    <strong className="order-history-line-total">{money(item.lineTotal)}</strong>
+                  </li>
+                ))}
+              </ul>
+            </li>
             ))}
           </ul>
         )}
 
         {(page > 0 || orders.data?.length === 10) && (
-          <nav className="account-pagination" aria-label="Order history pages">
+          <nav className="order-history-pagination" aria-label="Order history pages">
             <button
               className="button ghost"
               disabled={page === 0 || orders.isFetching}
@@ -91,7 +104,7 @@ function Account({ id }: { id: number }) {
             </button>
           </nav>
         )}
-      </section>
+      
 
     </main>
   );

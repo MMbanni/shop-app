@@ -1,0 +1,35 @@
+.order-item-image {
+  display: block;
+  flex: 0 0 88px;
+  width: 88px;
+  height: 88px;
+  padding: .4rem;
+  object-fit: contain;
+  background: #fff;
+  border: 1px solid #344154;
+  border-radius: .75rem;
+}
+
+.order-item-image-empty {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: .25rem;
+  background: #192536;
+  color: #b4c0d2;
+  font-size: .7rem;
+}
+
+.order-item-image-empty svg {
+  width: 28px;
+  height: 28px;
+}
+
+@media (max-width: 480px) {
+  .order-item-image {
+    flex-basis: 64px;
+    width: 64px;
+    height: 64px;
+  }
+}
