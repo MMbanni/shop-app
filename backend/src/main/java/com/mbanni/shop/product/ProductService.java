@@ -43,6 +43,9 @@ public class ProductService {
         Integer stock = request.stock();
         product.setStock(stock == null ? 0 : stock);
 
+        // API accepts attributes when creating product. Not supported by front end
+        product.setAttributes(request.attributes());
+
         return productRepository.save(product);
     }
 
