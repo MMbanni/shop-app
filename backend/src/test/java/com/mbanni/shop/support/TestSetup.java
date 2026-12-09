@@ -5,6 +5,7 @@ import com.mbanni.shop.order.*;
 import com.mbanni.shop.order.dto.OrderSnapshot;
 import com.mbanni.shop.payment.dto.StripeSessionSnapshot;
 import com.mbanni.shop.product.Product;
+import com.mbanni.shop.product.ProductImage;
 import com.mbanni.shop.user.User;
 import org.springframework.test.util.ReflectionTestUtils;
 import java.math.BigDecimal;
@@ -28,7 +29,7 @@ public final class TestSetup {
         return u;
     }
     public static Product product() {
-        Product p = new Product("Chair", new BigDecimal("100.00"), "Test only", "test");
+        Product p = new Product("Chair", new BigDecimal("100.00"), "Test only", new ArrayList<String>());
         id(p, 20L);
         p.setStock(10);
         version(p,3);
@@ -44,7 +45,7 @@ public final class TestSetup {
                 "https://shop.example.test/cancel"
         );
 
-        OrderItem line = new OrderItem(10L, p.getId(), p.getName(), 2, p.getPrice());
+        OrderItem line = new OrderItem(10L, p.getId(), p.getName(), p.getImages().get(0).getUrl(),2, p.getPrice());
         id(line, 100L);
         o.addItem(line);
         return o;

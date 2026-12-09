@@ -22,7 +22,7 @@ class ProductServiceTest {
         when(products.findByIdForUpdate(20L)).thenReturn(Optional.of(product));
 
         assertThrows(BusinessException.class, () -> service.updateProduct(20L,
-                new UpdateProductCommand(null, 999, null, null, "",new HashMap<>(),2L)));
+                new UpdateProductCommand(null, 999, null, null, null,new HashMap<>(),2L)));
         assertEquals(10, product.getStock());
     }
 
@@ -30,7 +30,7 @@ class ProductServiceTest {
         Product product = product();
         when(products.findByIdForUpdate(20L)).thenReturn(Optional.of(product));
 
-        service.updateProduct(20L, new UpdateProductCommand("  TABLE  ", null, null, null, "test", new HashMap<>(),3L));
+        service.updateProduct(20L, new UpdateProductCommand("  TABLE  ", null, null, null, null, new HashMap<>(),3L));
 
         assertEquals("TABLE", product.getName()); assertEquals("table", product.getNormalizedName());
     }
