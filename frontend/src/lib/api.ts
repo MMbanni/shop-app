@@ -123,7 +123,7 @@ export const api = {
 
   refreshOrderStatus(sessionId: string) {
     return request<Order>(
-      `/orders/by-session/${sessionId}}/refresh`,
+      `/orders/by-session/${sessionId}/refresh`,
       { method: "POST" }
     );
   },
