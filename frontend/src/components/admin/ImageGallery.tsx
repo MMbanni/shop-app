@@ -54,8 +54,6 @@ export function ImageGallery({ images }: ImageGalleryProps) {
             onDragOver={handleDragOver}
             onDrop={() => handleDrop(i)}
             onDragEnd={handleDragEnd}
-
-
           />
         </>
       })}

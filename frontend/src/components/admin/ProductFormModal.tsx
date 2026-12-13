@@ -1,7 +1,8 @@
 import { useState, type ChangeEvent } from "react";
 import type { ProductForm, ProductFormErrors } from "../../types";
 import "./FormModal.css";
-import { ProductImagesEditor } from "./ProductImagesEditor";
+
+import { ImagesEditor } from "./ImagesEditor";
 
 type ProductFormModalProps = {
   title: string;
@@ -112,6 +113,7 @@ export function ProductFormModal({
     onAttributeChange(attributes)
     setAttributeError(null);
   }
+  
 
   function handleSubmit(event: React.FormEvent<HTMLFormElement>) {
     event.preventDefault();
@@ -287,8 +289,10 @@ export function ProductFormModal({
               )}
             </label>
 
-            <ProductImagesEditor images={form.images} onChange={onImagesChange}
-              disabled={isSubmitting} error={errors.images} />
+            <label> Images</label>
+
+            <ImagesEditor images={form.images} onImagesChange={onImagesChange}
+              disabled={isSubmitting}  />
           </div>
 
           <div className="product-attributes">
