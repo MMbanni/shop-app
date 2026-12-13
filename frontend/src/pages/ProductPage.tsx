@@ -8,6 +8,7 @@ import { getErrorMessage } from "../lib/ApiError";
 import { useAuth } from "../context/AuthContext";
 import { Product } from "../types";
 import "./ProductPage.css"
+import { ImageGallery } from "../components/admin/ImageGallery";
 
 export function ProductPage() {
   const { id } = useParams();
@@ -161,6 +162,9 @@ function ProductDetails({product}:{product: Product}){
         )}
 
       </div>
+
+      <div>
+        <ImageGallery images={product.images}></ImageGallery></div>
     </main>
   );
 
