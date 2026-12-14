@@ -1,5 +1,6 @@
 import { useEffect, useState } from "react"
 import "./ImageGallery.css"
+import { ImageOff } from "lucide-react";
 
 type ImageGalleryProps = {
   images: string[];
@@ -60,4 +61,26 @@ export function ImageGallery({ images }: ImageGalleryProps) {
     </div>
   )
 
+}
+
+export function ImageThumbnail({ url, alt }: { url?: string; alt: string }) {
+  const [failedUrl, setFailedUrl] = useState<string | null>(null);
+
+  if (!url || url === failedUrl) {
+    return (
+      <span className="image-thumbnail-fallback" role="img" aria-label={`${alt}: image unavailable`}>
+        <ImageOff size={22} aria-hidden="true" />
+      </span>
+    );
+  }
+
+  return (
+    <img
+      className="image-thumbnail"
+      src={url}
+      alt={alt}
+      draggable={false}
+      onError={() => setFailedUrl(url)}
+    />
+  );
 }

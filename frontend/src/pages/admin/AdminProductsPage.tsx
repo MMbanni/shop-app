@@ -6,8 +6,10 @@ import { useAdminProducts } from "../../hooks/useAdminProductActions";
 import { ProductForm } from "../../types/product";
 import { getApiError, getErrorMessage } from "../../lib/ApiError";
 import { ProductFormModal } from "../../components/admin/ProductFormModal";
-import { ProductImagesEditor } from "../../components/admin/ProductImagesEditor";
 import "./AdminPage.css"
+import "./AdminProductsPage.css"
+
+import { Plus } from "lucide-react";
 
 
 const tabs: AdminProductTab[] = ["ACTIVE", "INACTIVE", "ARCHIVED", "ALL"];
@@ -17,8 +19,8 @@ const emptyProductForm: ProductForm = {
   price: "",
   stock: "0",
   description: "",
-  images:[],
-  attributes:{}
+  images: [],
+  attributes: {}
 };
 
 export function AdminProductsPage() {
@@ -106,8 +108,8 @@ export function AdminProductsPage() {
     }));
   }
 
-  function handleAttributeChange(attributes: Record<string,string>){
-    setEditProduct((current)=> ({
+  function handleAttributeChange(attributes: Record<string, string>) {
+    setEditProduct((current) => ({
       ...current,
       attributes
     }))
@@ -208,14 +210,25 @@ export function AdminProductsPage() {
   );
 
   return (
-    <main className="page-shell narrow">
-      <div className="page-heading">
-        <p className="eyebrow">Admin</p>
-        <h1>Products</h1>
-        <p className="muted"></p>
-      </div>
+    <main className="page-shell admin-products-page">
+      <div className="admin-products-back"><BackToAdminButton /></div>
+      <header className="admin-products-header">
+        <div >
+          <p className="eyebrow">Admin · Catalog</p>
+          <h1>Products</h1>
+          <p className="admin-products-subtitle">Manage your inventory, pricing and product listings.</p>
+        </div>
 
-      <div className="tabs">
+        <button type="button" className="button admin-new-product" >
+          <Plus size={20} aria-hidden="true" /> New product
+        </button>
+      </header>
+
+      <section 
+      className="admin-products-panel" 
+      aria-label="Product catalog"
+      >
+        <div className="tabs">
         {tabs.map((tab) => (
           <button
             key={tab}
@@ -226,6 +239,12 @@ export function AdminProductsPage() {
           </button>
         ))}
       </div>
+
+        
+
+      </section>
+
+      
 
       <div className="table-card">
 
@@ -246,7 +265,7 @@ export function AdminProductsPage() {
               <th>Stock</th>
               <th>Description</th>
               <th>Images</th>
-              <th>Status</th>              
+              <th>Status</th>
               <th>Actions</th>
             </tr>
           </thead>
@@ -265,7 +284,7 @@ export function AdminProductsPage() {
                   <td>{money(product.price)}</td>
                   <td>{product.stock ?? 0}</td>
                   <td>{product.description ? "✓" : "✗"}</td>
-                  <td>{product.images?.length ?? 0 }</td>
+                  <td>{product.images?.length ?? 0}</td>
 
 
 
@@ -294,7 +313,7 @@ export function AdminProductsPage() {
                         onClick={() => startEdit(product)}
                         aria-label={`Edit ${product.name}`}
                       >
-                         Edit 
+                        Edit
                       </button>
 
                       <button

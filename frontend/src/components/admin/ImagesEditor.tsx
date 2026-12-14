@@ -68,6 +68,8 @@ export function ImagesEditor({ images, onImagesChange, disabled }: Props) {
   return (
     <div className="product-images-field">
 
+      <ImageGallery images={images} onChange={(i) => { onImagesChange(i) }}></ImageGallery>
+
       <label htmlFor={inputId}>Image URL</label>
 
       <div className="product-image-add">
@@ -116,7 +118,6 @@ export function ImagesEditor({ images, onImagesChange, disabled }: Props) {
         <span>Product images ({images.length}/10)</span>
       </div>
 
-      <ImageGallery images={images} onChange={(i) => { onImagesChange(i) }}></ImageGallery>
     </div>
   );
 }
@@ -146,10 +147,9 @@ export function ImageGallery({ images, onChange }: ImageGalleryProps) {
     if (from === null) return;
 
     const newImages = [...images];
-    const selectedImage = newImages[from];
+    const [selectedImage] = newImages.splice(from, 1);
 
-    newImages[from] = newImages[to];
-    newImages[to] = selectedImage;
+    newImages.splice(to, 0, selectedImage);
 
     onChange(newImages);
     setFrom(null);

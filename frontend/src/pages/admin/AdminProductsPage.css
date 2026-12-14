@@ -1,0 +1,60 @@
+.admin-products-page {
+  min-width: 0;
+}
+
+.admin-products-back {
+  margin-bottom: 1.5rem;
+}
+
+.admin-products-back .back-button {
+  padding: .5rem .85rem;
+  background: #1c2839;
+  border: 1px solid #34445b;
+  border-radius: .55rem;
+  transform: none;
+  font-weight: 600;
+  font-size: .85rem;
+}
+
+
+.admin-products-header {
+  display: flex;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: 1.5rem;
+  flex-wrap: wrap;
+  margin-bottom: 1.65rem;
+}
+
+.admin-products-header .eyebrow {
+  margin: 0 0 .55rem;
+}
+
+.admin-products-header h1 {
+  margin: 0;
+  font-size: clamp(2rem, 5vw, 3rem);
+  line-height: 1.1;
+  letter-spacing: -.045em;
+}
+
+
+.admin-products-subtitle {
+  margin: .6rem 0 0;
+  color: #b0bed0;
+  line-height: 1.6;
+}
+
+.admin-products-header .admin-new-product {
+  gap: .45rem;
+  padding: .8rem 1.1rem;
+  border-radius: .65rem;
+  font-weight: 700;
+}
+
+.admin-products-panel {
+  overflow: hidden;
+  border: 1px solid #344155;
+  border-radius: 1rem;
+  background: #101826;
+  box-shadow: 0 12px 36px #0003;
+}

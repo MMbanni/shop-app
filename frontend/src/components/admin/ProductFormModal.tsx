@@ -263,10 +263,8 @@ export function ProductFormModal({
               )}
             </label>
 
-            <label>
-              Description
-
-              <textarea
+            <label>Description</label>
+            <textarea
                 name="description"
                 maxLength={500}
                 value={form.description}
@@ -287,7 +285,6 @@ export function ProductFormModal({
                   {errors.description}
                 </span>
               )}
-            </label>
 
             <label> Images</label>
 
