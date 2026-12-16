@@ -204,7 +204,9 @@ export function AdminProductsPage() {
             ))}
           </div>
           {!isLoading && !isError && (
-            <span className="admin-products-count">{sortedProducts.length} {sortedProducts.length === 1 ? "product" : "products"}</span>
+            <span className="admin-products-count">
+              {sortedProducts.length} {sortedProducts.length === 1 ? "product" : "products"}
+            </span>
           )}
         </div>
         {isLoading ? (
@@ -267,7 +269,10 @@ export function AdminProductsPage() {
                           </span>
                           <div className="admin-product-name">
                             <strong>{product.name}</strong>
-                            <span>#{product.id} <span aria-hidden="true">·</span> {imageCount} {imageCount === 1 ? "image" : "images"}</span>
+                            <span>#{product.id}
+                              <span aria-hidden="true">·</span>
+                              {imageCount} {imageCount === 1 ? "image" : "images"}
+                            </span>
                           </div>
                         </div>
                       </td>
@@ -294,9 +299,15 @@ export function AdminProductsPage() {
                       </td>
                       <td role="cell" className="admin-product-actions-cell">
                         <div className="admin-products-actions">
-                          <button type="button" className="admin-product-edit" onClick={() => startEdit(product)} aria-label={`Edit ${product.name}`}>
+                          <button
+                            type="button"
+                            className="admin-product-edit"
+                            onClick={() => startEdit(product)}
+                            aria-label={`Edit ${product.name}`}
+                          >
                             <Pencil size={15} aria-hidden="true" /> Edit
                           </button>
+
                           <button
                             type="button"
                             className="admin-product-delete"
