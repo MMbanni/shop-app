@@ -50,6 +50,12 @@ export function AdminProductsPage() {
     error,
   } = adminProductsQuery;
 
+  addProduct.isPending || updateProduct.isPending;
+  const isBusy =
+    addProduct.isPending
+    || updateProduct.isPending
+    || changeProductStatus.isPending
+    || removeProduct.isPending;
 
   function startCreate() {
     addProduct.reset();
@@ -176,7 +182,12 @@ export function AdminProductsPage() {
           <p className="admin-products-subtitle">Manage your inventory, pricing and product listings.</p>
         </div>
 
-        <button type="button" className="button admin-new-product" >
+        <button
+          type="button"
+          className="button admin-new-product"
+          onClick={startCreate}
+          disabled={isBusy}
+        >
           <Plus size={20} aria-hidden="true" /> New product
         </button>
       </header>
@@ -234,6 +245,7 @@ export function AdminProductsPage() {
               type="button"
               className="button ghost"
               onClick={startCreate}
+              disabled={isBusy}
             >
               <Plus size={17} aria-hidden="true" />
               New product
@@ -290,6 +302,7 @@ export function AdminProductsPage() {
                             value={product.status}
                             aria-label={`Status of ${product.name}`}
                             onChange={(event) => changeStatus(product.id, event.target.value as ProductStatus)}
+                            disabled={isBusy}
                           >
                             <option value="ACTIVE">Active</option>
                             <option value="INACTIVE">Inactive</option>
@@ -304,6 +317,7 @@ export function AdminProductsPage() {
                             className="admin-product-edit"
                             onClick={() => startEdit(product)}
                             aria-label={`Edit ${product.name}`}
+                            disabled={isBusy}
                           >
                             <Pencil size={15} aria-hidden="true" /> Edit
                           </button>
@@ -314,6 +328,7 @@ export function AdminProductsPage() {
                             onClick={() => deleteProduct(product)}
                             aria-label={`Delete ${product.name}`}
                             title="Delete product"
+                            disabled={isBusy}
                           >
                             <Trash2 size={17} aria-hidden="true" />
                           </button>
