@@ -29,6 +29,7 @@ export function AdminProductsPage() {
   const [selectedTab, setSelectedTab] = useState<AdminProductTab>("ACTIVE");
   const [editor, setEditor] = useState<Editor | null>(null);
   const [form, setForm] = useState<ProductForm>(emptyProductForm);
+  const [notice, setNotice] = useState("");
 
   const {
     adminProductsQuery,
@@ -74,12 +75,14 @@ export function AdminProductsPage() {
 
 
   function startCreate() {
+    setNotice("");
     addProduct.reset();
     setForm(emptyProductForm);
     setEditor({ mode: "create" });
   }
 
   function startEdit(product: AdminProduct) {
+    setNotice("");
 
     updateProduct.reset();
     setForm({
@@ -113,7 +116,11 @@ export function AdminProductsPage() {
 
 
   function changeStatus(productId: number, status: ProductStatus) {
-    changeProductStatus.mutate({ productId, status });
+    setNotice("Product created.");
+
+    changeProductStatus.mutate({ productId, status }, {
+      onSuccess: () => setNotice("Product status updated.")
+    });
   }
 
   function handleAttributeChange(attributes: Record<string, string>) {
@@ -140,7 +147,7 @@ export function AdminProductsPage() {
         onSuccess: () => {
           closeEditor();
           setSelectedTab("INACTIVE");
-
+          setNotice("Product created.");
         },
       });
     } else {
@@ -151,6 +158,7 @@ export function AdminProductsPage() {
       }, {
         onSuccess: () => {
           closeEditor();
+          setNotice("Product updated.");
         },
       });
     }
@@ -158,9 +166,12 @@ export function AdminProductsPage() {
 
   function deleteProduct(product: AdminProduct) {
     if (!window.confirm(`Delete "${product.name}" from the catalog?`)) return;
+    setNotice("");
 
     if (changeProductStatus.isError) changeProductStatus.reset();
-    removeProduct.mutate(product.id,);
+    removeProduct.mutate(product.id, {
+      onSuccess: () => setNotice("Product deleted.")
+    });
   }
 
   const sortedProducts = [...(products ?? [])].sort(
@@ -187,6 +198,22 @@ export function AdminProductsPage() {
         </button>
       </header>
 
+      {notice &&
+        <p className="admin-products-notice" role="status"> {notice}</p>
+      }
+
+      {[changeProductStatus.error, removeProduct.error].map(
+        (actionError, index) =>
+          actionError &&
+          <p
+            key={index}
+            className="admin-products-error"
+            role="alert"
+          >
+            {getErrorMessage(actionError)}
+          </p>
+      )}
+
       <section
         className="admin-products-panel"
         aria-label="Product catalog"
@@ -203,7 +230,10 @@ export function AdminProductsPage() {
                 type="button"
                 className={selectedTab === tab ? "tab active" : "tab"}
                 aria-pressed={selectedTab === tab}
-                onClick={() => setSelectedTab(tab)}
+                onClick={() => {
+                  setSelectedTab(tab);
+                  setNotice("");
+                }}
               >
                 {formatTab(tab)}
               </button>
@@ -215,6 +245,7 @@ export function AdminProductsPage() {
             </span>
           )}
         </div>
+        
         {isLoading ? (
           <p className="admin-catalog-message" role="status">Loading products…</p>
         ) : isError ? (
