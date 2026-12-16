@@ -1,14 +1,12 @@
 import { money } from "../../lib/money";
 import { BackToAdminButton } from "../../components/buttons/BackToAdminButton";
 import { ChangeEvent, useState } from "react";
-import type { AdminProductTab, ApiErrorResponse, AdminProduct, ProductStatus } from "../../types";
+import type { AdminProductTab, ApiErrorResponse, AdminProduct, ProductStatus,ProductForm } from "../../types";
 import { useAdminProducts } from "../../hooks/useAdminProductActions";
-import { ProductForm } from "../../types/product";
-import { getApiError, getErrorMessage } from "../../lib/ApiError";
+import { getErrorMessage } from "../../lib/ApiError";
 import { ProductFormModal } from "../../components/admin/ProductFormModal";
 import "./AdminPage.css"
 import "./AdminProductsPage.css"
-
 import { Package, Pencil, Plus, Trash2 } from "lucide-react";
 import { ImageThumbnail } from "../../components/admin/ImageGallery";
 
