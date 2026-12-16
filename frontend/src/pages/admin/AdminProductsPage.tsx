@@ -1,6 +1,6 @@
 import { money } from "../../lib/money";
 import { BackToAdminButton } from "../../components/buttons/BackToAdminButton";
-import { useState } from "react";
+import { ChangeEvent, useState } from "react";
 import type { AdminProductTab, ApiErrorResponse, AdminProduct, ProductStatus } from "../../types";
 import { useAdminProducts } from "../../hooks/useAdminProductActions";
 import { ProductForm } from "../../types/product";
@@ -9,7 +9,8 @@ import { ProductFormModal } from "../../components/admin/ProductFormModal";
 import "./AdminPage.css"
 import "./AdminProductsPage.css"
 
-import { Plus } from "lucide-react";
+import { Package, Pencil, Plus, Trash2 } from "lucide-react";
+import { ImageThumbnail } from "../../components/admin/ImageGallery";
 
 
 const tabs: AdminProductTab[] = ["ACTIVE", "INACTIVE", "ARCHIVED", "ALL"];
@@ -23,16 +24,23 @@ const emptyProductForm: ProductForm = {
   attributes: {}
 };
 
+type Editor =
+  | { mode: "create" }
+  | { mode: "edit"; productId: number; version: number };
+
 export function AdminProductsPage() {
   const [selectedTab, setSelectedTab] = useState<AdminProductTab>("ACTIVE");
   const [errorResponse, setErrorResponse] = useState<ApiErrorResponse | null>(null);
+  const [editor, setEditor] = useState<Editor | null>(null);
+  const [form, setForm] = useState<ProductForm>(emptyProductForm);
 
   const {
     adminProductsQuery,
     addProduct,
     updateProduct,
     changeProductStatus,
-    removeProduct } = useAdminProducts(selectedTab);
+    removeProduct
+  } = useAdminProducts(selectedTab);
 
 
   const {
@@ -42,136 +50,97 @@ export function AdminProductsPage() {
     error,
   } = adminProductsQuery;
 
-  const [newProduct, setNewProduct] = useState<ProductForm>(emptyProductForm);
 
-  const [editingProductId, setEditingProductId] = useState<number | null>(null);
-  const [editingVersion, setEditingVersion] = useState<number | null>(null);
-
-  const [editProduct, setEditProduct] = useState<ProductForm>(emptyProductForm);
-
-  function handleAddProduct() {
-    addProduct.mutate({
-      name: newProduct.name,
-      price: Number(newProduct.price),
-      stock: Number(newProduct.stock),
-      description: newProduct.description,
-      images: newProduct.images,
-      attributes: newProduct.attributes
-    },
-      {
-        onSuccess: () => setNewProduct(emptyProductForm),
-        onError: (error) => {
-          const newError = getApiError(error);
-          if (newError) setErrorResponse(newError)
-        }
-      }
-
-    );
+  function startCreate() {
+    addProduct.reset();
+    setForm(emptyProductForm);
+    setEditor({ mode: "create" });
   }
 
   function startEdit(product: AdminProduct) {
-    setEditingVersion(product.version);
+
     updateProduct.reset();
-
-    setEditingProductId(product.id);
-    setErrorResponse(null);
-
-    setEditProduct({
+    setForm({
       name: product.name,
       price: String(product.price),
       stock: String(product.stock ?? 0),
-      description: String(product.description),
+      description: product.description ?? "",
       images: [...(product.images ?? [])],
-      attributes: product.attributes
+      attributes: { ...(product.attributes ?? {}) },
     });
+    setEditor({ mode: "edit", productId: product.id, version: product.version });
+  }
+
+  function closeEditor() {
+    setEditor(null);
+    setForm(emptyProductForm);
 
   }
 
-  function cancelEdit() {
-    setEditingProductId(null);
-    setEditingVersion(null);
-    setEditProduct(emptyProductForm);
-    setErrorResponse(null);
+  function handleFormChange(event: ChangeEvent<HTMLInputElement | HTMLTextAreaElement>) {
+    const { name, value } = event.target;
+
+    setForm((current) => ({ ...current, [name]: value }));
   }
+
+  function handleImagesChange(images: string[]) {
+
+    setForm((current) => ({ ...current, images }));
+  }
+
 
 
   function changeStatus(productId: number, status: ProductStatus) {
     changeProductStatus.mutate({ productId, status });
   }
 
-  function handleAddProductChange(event: React.ChangeEvent<HTMLInputElement>) {
-    const { name, value } = event.target;
-
-    setNewProduct((current) => ({
-      ...current,
-      [name]: value,
-    }));
-  }
-
   function handleAttributeChange(attributes: Record<string, string>) {
-    setEditProduct((current) => ({
+    setForm((current) => ({
       ...current,
       attributes
     }))
   }
 
+  function saveProduct() {
+    if (!editor) return;
 
-  function handleEditProductChange(event: React.ChangeEvent<HTMLInputElement | HTMLTextAreaElement>) {
-    const { name, value } = event.target;
+    const product = {
+      name: form.name.trim(),
+      price: Number(form.price),
+      stock: Number(form.stock),
+      description: form.description,
+      images: form.images,
+      attributes: form.attributes,
+    };
 
-    setEditProduct((current) => ({
-      ...current,
-      [name]: value,
-    }));
-  }
-
-  function handleSaveEdit(productId: number) {
-
-    if (editingVersion === null || updateProduct.isPending) return;
-
-    updateProduct.mutate({
-      id: productId,
-      expectedVersion: editingVersion,
-      name: editProduct.name,
-      price: Number(editProduct.price),
-      stock: Number(editProduct.stock),
-      description: editProduct.description,
-      images: editProduct.images,
-      attributes: editProduct.attributes
-    },
-      {
+    if (editor.mode === "create") {
+      addProduct.mutate(product, {
         onSuccess: () => {
-          setEditingProductId(null);
-          setEditingVersion(null);
+          closeEditor();
+          setSelectedTab("INACTIVE");
 
-          setEditProduct(emptyProductForm);
-          setErrorResponse(null);
         },
-        onError: (error) => {
-          const newError = getApiError(error);
-          if (newError) setErrorResponse(newError)
-        }
       });
-  }
-
-
-
-  function handleAddProductErrors(name: string) {
-    const fieldErrors = errorResponse?.errors
-
-    if (fieldErrors) {
-      for (const error of fieldErrors) {
-        if (!editingProductId && error.field == name) {
-          return <p className="error" role="alert">
-            {error.message}
-
-          </p>
-        }
-
-      }
+    } else {
+      updateProduct.mutate({
+        id: editor.productId,
+        expectedVersion: editor.version,
+        ...product,
+      }, {
+        onSuccess: () => {
+          closeEditor();
+        },
+      });
     }
-
   }
+
+  function deleteProduct(product: AdminProduct) {
+    if (!window.confirm(`Delete "${product.name}" from the catalog?`)) return;
+
+    if (changeProductStatus.isError) changeProductStatus.reset();
+    removeProduct.mutate(product.id,);
+  }
+
 
   function getUpdateProductError(fieldName: keyof ProductForm): string | undefined {
     const fieldErrors = errorResponse?.errors
@@ -193,18 +162,6 @@ export function AdminProductsPage() {
 
   }
 
-  if (isLoading) {
-    return <p className="page-message">Loading admin products...</p>;
-  }
-
-  if (isError) {
-    return (
-      <p className="page-message error">
-        {error instanceof Error ? error.message : "Could not load products."}
-      </p>
-    );
-  }
-
   const sortedProducts = [...(products ?? [])].sort(
     (a, b) => a.id - b.id
   );
@@ -224,184 +181,146 @@ export function AdminProductsPage() {
         </button>
       </header>
 
-      <section 
-      className="admin-products-panel" 
-      aria-label="Product catalog"
+      <section
+        className="admin-products-panel"
+        aria-label="Product catalog"
       >
-        <div className="tabs">
-        {tabs.map((tab) => (
-          <button
-            key={tab}
-            className={selectedTab === tab ? "tab active" : "tab"}
-            onClick={() => setSelectedTab(tab)}
+        <div className="admin-products-toolbar">
+
+          <div
+            className="admin-product-tabs"
+            aria-label="Filter by product status"
           >
-            {formatTab(tab)}
-          </button>
-        ))}
-      </div>
+            {tabs.map((tab) => (
+              <button
+                key={tab}
+                type="button"
+                className={selectedTab === tab ? "tab active" : "tab"}
+                aria-pressed={selectedTab === tab}
+                onClick={() => setSelectedTab(tab)}
+              >
+                {formatTab(tab)}
+              </button>
+            ))}
+          </div>
+          {!isLoading && !isError && (
+            <span className="admin-products-count">{sortedProducts.length} {sortedProducts.length === 1 ? "product" : "products"}</span>
+          )}
+        </div>
+        {isLoading ? (
+          <p className="admin-catalog-message" role="status">Loading products…</p>
+        ) : isError ? (
+          <div className="admin-catalog-message" role="alert">
+            <p>{getErrorMessage(error)}</p>
 
-        
+            <button
+              type="button"
+              className="button ghost"
+              onClick={() => void adminProductsQuery.refetch()}
+            >
+              Try again
+            </button>
+          </div>
 
+
+        ) : sortedProducts.length === 0 ? (
+          <div className="admin-catalog-empty">
+            <Package size={36} aria-hidden="true" />
+            <h2>No {selectedTab === "ALL" ? "" : `${selectedTab.toLowerCase()} `}products</h2>
+
+            <button
+              type="button"
+              className="button ghost"
+              onClick={startCreate}
+            >
+              <Plus size={17} aria-hidden="true" />
+              New product
+            </button>
+          </div>
+        ) : (
+          <div
+            className="admin-products-table-scroll"
+            tabIndex={0}
+            role="region"
+            aria-label="Products table"
+          >
+            <table className="admin-products-table" role="table">
+              <thead role="rowgroup">
+                <tr role="row">
+                  <th scope="col" role="columnheader">Product</th>
+                  <th scope="col" role="columnheader">Price</th>
+                  <th scope="col" role="columnheader">Stock</th>
+                  <th scope="col" role="columnheader">Status</th>
+                  <th scope="col" role="columnheader" className="admin-products-actions-heading">Actions</th>
+                </tr>
+              </thead>
+              <tbody role="rowgroup">
+                {sortedProducts.map((product) => {
+                  const stock = product.stock ?? 0;
+                  const imageCount = product.images?.length ?? 0;
+                  return (
+                    <tr key={product.id} role="row">
+                      <td role="cell" className="admin-product-main-cell">
+                        <div className="admin-product-identity">
+                          <span className="admin-product-thumbnail">
+                            <ImageThumbnail url={product.images?.[0]} alt={product.name} />
+                          </span>
+                          <div className="admin-product-name">
+                            <strong>{product.name}</strong>
+                            <span>#{product.id} <span aria-hidden="true">·</span> {imageCount} {imageCount === 1 ? "image" : "images"}</span>
+                          </div>
+                        </div>
+                      </td>
+                      <td role="cell" className="admin-product-price" data-label="Price">{money(product.price)}</td>
+                      <td role="cell" data-label="Stock">
+                        <span className={`admin-product-stock${stock === 0 ? " out-of-stock" : ""}`}>
+                          <strong>{stock}</strong>
+                          <span>{stock === 0 ? "Out of stock" : "In stock"}</span>
+                        </span>
+                      </td>
+                      <td role="cell" data-label="Status">
+                        <div className={`admin-product-status ${product.status.toLowerCase()}`}>
+                          <span className="admin-product-status-dot" aria-hidden="true" />
+                          <select
+                            value={product.status}
+                            aria-label={`Status of ${product.name}`}
+                            onChange={(event) => changeStatus(product.id, event.target.value as ProductStatus)}
+                          >
+                            <option value="ACTIVE">Active</option>
+                            <option value="INACTIVE">Inactive</option>
+                            <option value="ARCHIVED">Archived</option>
+                          </select>
+                        </div>
+                      </td>
+                      <td role="cell" className="admin-product-actions-cell">
+                        <div className="admin-products-actions">
+                          <button type="button" className="admin-product-edit" onClick={() => startEdit(product)} aria-label={`Edit ${product.name}`}>
+                            <Pencil size={15} aria-hidden="true" /> Edit
+                          </button>
+                          <button
+                            type="button"
+                            className="admin-product-delete"
+                            onClick={() => deleteProduct(product)}
+                            aria-label={`Delete ${product.name}`}
+                            title="Delete product"
+                          >
+                            <Trash2 size={17} aria-hidden="true" />
+                          </button>
+                        </div>
+                      </td>
+                    </tr>
+                  );
+                })}
+              </tbody>
+            </table>
+          </div>
+        )}
       </section>
 
-      
-
-      <div className="table-card">
-
-        {[addProduct.error, changeProductStatus.error, removeProduct.error].map(
-          (actionError, index) =>
-            actionError ? (
-              <p key={index} className="error" role="alert">
-                {getErrorMessage(actionError)}
-              </p>
-            ) : null,
-        )}
-        <table>
-          <thead>
-            <tr>
-              <th>ID</th>
-              <th>Name</th>
-              <th>Price</th>
-              <th>Stock</th>
-              <th>Description</th>
-              <th>Images</th>
-              <th>Status</th>
-              <th>Actions</th>
-            </tr>
-          </thead>
-
-          <tbody>
-            {sortedProducts?.map((product) => {
-              const isSelected = editingProductId === product.id;
-
-              return (
-                <tr key={product.id}
-                  className={isSelected ? "selected-product-row" : ""}
-                >
-
-                  <td>{product.id}</td>
-                  <td>{product.name}</td>
-                  <td>{money(product.price)}</td>
-                  <td>{product.stock ?? 0}</td>
-                  <td>{product.description ? "✓" : "✗"}</td>
-                  <td>{product.images?.length ?? 0}</td>
-
-
-
-                  <td>
-                    <select
-                      value={product.status}
-                      disabled={changeProductStatus.isPending}
-                      onChange={(event) =>
-                        changeStatus(
-                          product.id,
-                          event.target.value as ProductStatus
-                        )
-                      }
-                    >
-                      <option value="ACTIVE">Active</option>
-                      <option value="INACTIVE">Inactive</option>
-                      <option value="ARCHIVED">Archived</option>
-                    </select>
-                  </td>
-
-                  <td>
-
-                    <div className="table-actions">
-                      <button
-                        className="button icon-button"
-                        onClick={() => startEdit(product)}
-                        aria-label={`Edit ${product.name}`}
-                      >
-                        Edit
-                      </button>
-
-                      <button
-                        className="button danger"
-                        onClick={() => removeProduct.mutate(product.id)}
-                        disabled={removeProduct.isPending}
-                      >
-                        ×
-                      </button>
-                    </div>
-
-                  </td>
-                </tr>
-              );
-            })}
-
-            <tr className="admin-add">
-              <td>New</td>
-
-              <td>
-                <input
-                  name="name"
-                  value={newProduct.name}
-                  onChange={handleAddProductChange}
-                  placeholder="Name"
-                />
-                {handleAddProductErrors("name")}
-
-              </td>
-
-              <td>
-                <input
-                  name="price"
-                  type="number"
-                  value={newProduct.price}
-                  onChange={handleAddProductChange}
-                  placeholder="Price"
-                />
-                {handleAddProductErrors("price")}
-
-
-              </td>
-
-              <td>
-                <input
-                  name="stock"
-                  type="number"
-                  value={newProduct.stock}
-                  onChange={handleAddProductChange}
-                  placeholder="Stock"
-                />
-                {handleAddProductErrors("stock")}
-
-              </td>
-
-              <td>
-                <input
-                  name="description"
-                  value={newProduct.description}
-                  onChange={handleAddProductChange}
-                  placeholder="Description"
-                />
-                {handleAddProductErrors("description")}
-
-              </td>
-
-              <td>-</td>
-
-              <td>Inactive</td>
-
-              <td>
-                <button
-                  className="button"
-                  onClick={handleAddProduct}
-                  disabled={addProduct.isPending || editingProductId != null}
-                >
-                  {addProduct.isPending ? "Adding..." : "Add"}
-                </button>
-              </td>
-            </tr>
-          </tbody>
-        </table>
-      </div>
-
-      {editingProductId !== null && (
+      {editor && (
         <ProductFormModal
           title="Edit Product"
-          form={editProduct}
+          form={form}
           errors={{
             name: getUpdateProductError("name"),
             price: getUpdateProductError("price"),
@@ -416,11 +335,11 @@ export function AdminProductsPage() {
               : null
           }
           isSubmitting={updateProduct.isPending}
-          onChange={handleEditProductChange}
+          onChange={handleFormChange}
           onAttributeChange={handleAttributeChange}
-          onImagesChange={images => setEditProduct(current => ({ ...current, images }))}
-          onSubmit={() => handleSaveEdit(editingProductId)}
-          onClose={cancelEdit}
+          onImagesChange={handleImagesChange}
+          onSubmit={saveProduct}
+          onClose={closeEditor}
         />
       )}
 
