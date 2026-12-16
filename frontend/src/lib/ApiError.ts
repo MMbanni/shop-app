@@ -33,6 +33,7 @@ export function getApiError(error: unknown): ApiErrorResponse | null {
   return error instanceof ApiError ? error.response : null
 }
 
+
 export function getErrorMessage(error: unknown): string {
   const response = getApiError(error);
 
@@ -94,10 +95,11 @@ export function getFieldErrors( error: unknown ): Record<string, string> {
 
 
 
-export function getFormErrorMessage( error: unknown ): string | null {
-  const fieldErrors = getFieldErrors(error);
-
-  if (Object.keys(fieldErrors).length > 0) {
+export function getFormErrorMessage(
+  error: unknown,
+  visibleFieldErrors: Partial<Record<string, string>> = getFieldErrors(error),
+): string | null {
+  if (Object.values(visibleFieldErrors).some(Boolean)) {
     return null;
   }
 

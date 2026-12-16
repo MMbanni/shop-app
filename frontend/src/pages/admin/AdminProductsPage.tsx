@@ -1,15 +1,14 @@
 import { money } from "../../lib/money";
 import { BackToAdminButton } from "../../components/buttons/BackToAdminButton";
 import { ChangeEvent, useState } from "react";
-import type { AdminProductTab, ApiErrorResponse, AdminProduct, ProductStatus,ProductForm } from "../../types";
+import type { AdminProductTab, ApiErrorResponse, AdminProduct, ProductStatus, ProductForm } from "../../types";
 import { useAdminProducts } from "../../hooks/useAdminProductActions";
-import { getErrorMessage } from "../../lib/ApiError";
+import { getErrorMessage, getFieldErrors } from "../../lib/ApiError";
 import { ProductFormModal } from "../../components/admin/ProductFormModal";
 import "./AdminPage.css"
 import "./AdminProductsPage.css"
 import { Package, Pencil, Plus, Trash2 } from "lucide-react";
 import { ImageThumbnail } from "../../components/admin/ImageGallery";
-
 
 const tabs: AdminProductTab[] = ["ACTIVE", "INACTIVE", "ARCHIVED", "ALL"];
 
@@ -28,7 +27,6 @@ type Editor =
 
 export function AdminProductsPage() {
   const [selectedTab, setSelectedTab] = useState<AdminProductTab>("ACTIVE");
-  const [errorResponse, setErrorResponse] = useState<ApiErrorResponse | null>(null);
   const [editor, setEditor] = useState<Editor | null>(null);
   const [form, setForm] = useState<ProductForm>(emptyProductForm);
 
@@ -48,12 +46,32 @@ export function AdminProductsPage() {
     error,
   } = adminProductsQuery;
 
-  addProduct.isPending || updateProduct.isPending;
+  const mutation = editor?.mode === "create" ? addProduct : updateProduct;
+  const fieldErrors = getFieldErrors(mutation.error);
+
+
+  const errors = {
+    name: fieldErrors.name,
+    price: fieldErrors.price,
+    stock: fieldErrors.stock,
+    description: fieldErrors.description,
+    images: fieldErrors.images ?? Object.entries(fieldErrors)
+      .find(([field]) => field.startsWith("images["))?.[1],
+    attributes: fieldErrors.attributes ?? Object.entries(fieldErrors)
+      .find(([field]) => field.startsWith("attributes["))?.[1],
+  };
+
+  const submitError = mutation.isError
+    ? getErrorMessage(mutation.error)
+    : null;
+
+  const isSubmitting = addProduct.isPending || updateProduct.isPending
+
   const isBusy =
-    addProduct.isPending
-    || updateProduct.isPending
+    isSubmitting
     || changeProductStatus.isPending
     || removeProduct.isPending;
+
 
   function startCreate() {
     addProduct.reset();
@@ -143,27 +161,6 @@ export function AdminProductsPage() {
 
     if (changeProductStatus.isError) changeProductStatus.reset();
     removeProduct.mutate(product.id,);
-  }
-
-
-  function getUpdateProductError(fieldName: keyof ProductForm): string | undefined {
-    const fieldErrors = errorResponse?.errors
-
-    if (!fieldErrors) return undefined;
-
-
-    for (const fieldError of fieldErrors) {
-      const belongsToField = fieldError.field === fieldName;
-      const message = fieldError["message"];
-
-
-      if (belongsToField && message) {
-        return String(message)
-      }
-
-    }
-    return undefined;
-
   }
 
   const sortedProducts = [...(products ?? [])].sort(
@@ -343,22 +340,11 @@ export function AdminProductsPage() {
 
       {editor && (
         <ProductFormModal
-          title="Edit Product"
+          title={editor.mode === "create" ? "New product" : "Edit product"}
           form={form}
-          errors={{
-            name: getUpdateProductError("name"),
-            price: getUpdateProductError("price"),
-            stock: getUpdateProductError("stock"),
-            description: getUpdateProductError("description"),
-            images: getUpdateProductError("images"),
-            attributes: getUpdateProductError("attributes"),
-          }}
-          submitError={
-            updateProduct.isError
-              ? getErrorMessage(updateProduct.error)
-              : null
-          }
-          isSubmitting={updateProduct.isPending}
+          errors={errors}
+          submitError={submitError}
+          isSubmitting={isSubmitting}
           onChange={handleFormChange}
           onAttributeChange={handleAttributeChange}
           onImagesChange={handleImagesChange}
