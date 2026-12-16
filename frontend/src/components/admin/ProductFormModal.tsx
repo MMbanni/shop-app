@@ -15,6 +15,7 @@ type ProductFormModalProps = {
   onImagesChange: (images: string[]) => void;
   onSubmit: () => void;
   onClose: () => void;
+  submitLabel?: string
 };
 
 export function ProductFormModal({
@@ -28,6 +29,7 @@ export function ProductFormModal({
   onImagesChange,
   onSubmit,
   onClose,
+  submitLabel = "Save changes"
 }: ProductFormModalProps) {
 
   const [addAttributeName, setAddAttributeName] = useState("");
@@ -446,7 +448,7 @@ export function ProductFormModal({
               className="button"
               disabled={isSubmitting}
             >
-              {isSubmitting ? "Saving..." : "Save changes"}
+              {isSubmitting ? "Saving..." : submitLabel}
             </button>
           </footer>
         </form>

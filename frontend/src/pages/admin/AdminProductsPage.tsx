@@ -245,7 +245,7 @@ export function AdminProductsPage() {
             </span>
           )}
         </div>
-        
+
         {isLoading ? (
           <p className="admin-catalog-message" role="status">Loading products…</p>
         ) : isError ? (
@@ -381,6 +381,8 @@ export function AdminProductsPage() {
           onImagesChange={handleImagesChange}
           onSubmit={saveProduct}
           onClose={closeEditor}
+          submitLabel={editor.mode === "create" ? "Create product" : "Save changes"}
+
         />
       )}
 
