@@ -1,6 +1,7 @@
-import { SyntheticEvent, useRef, useState, type ChangeEvent } from "react";
+import { SyntheticEvent, useEffect, useRef, useState, type ChangeEvent } from "react";
 import type { ProductForm, ProductFormErrors } from "../../types";
 import "./FormModal.css";
+import "./ProductFormModal.css";
 
 import { ImagesEditor } from "./ImagesEditor";
 import { Check, Pencil, Plus, Trash2, X } from "lucide-react";
@@ -304,18 +305,7 @@ export function ProductFormModal({
                 />
               </label>
             </section>
-            <div className="product-form-section">
-              <ImagesEditor
-                images={form.images}
-                onImagesChange={(images) => {
-                  onImagesChange(images);
-                }}
-                disabled={isSubmitting}
-              />
-            </div>
-          </div>
-
-          <section className="product-form-section product-form-attributes">
+            <section className="product-form-section product-form-attributes">
             <div className="product-form-section-heading">
               <h3>Product attributes</h3>
             </div>
@@ -432,6 +422,16 @@ export function ProductFormModal({
             </div>
 
           </section>
+          </div>
+          <div className="product-form-section">
+              <ImagesEditor
+                images={form.images}
+                onImagesChange={(images) => {
+                  onImagesChange(images);
+                }}
+                disabled={isSubmitting}
+              />
+            </div>
         </div>
 
       <footer className="modal-actions product-form-footer">
@@ -463,7 +463,3 @@ export function ProductFormModal({
 
   );
 }
-function useEffect(arg0: () => () => void | undefined, arg1: never[]) {
-  throw new Error("Function not implemented.");
-}
-

@@ -1,6 +1,8 @@
 
 import { useId, useState } from "react";
 import "./ProductImagesEditor.css";
+import { ImageGallery } from "./ImageGallery";
+
 
 type Props = {
   images: string[];
@@ -67,8 +69,11 @@ export function ImagesEditor({ images, onImagesChange, disabled }: Props) {
 
   return (
     <div className="product-images-field">
-
-      <ImageGallery images={images} onChange={(i) => { onImagesChange(i) }}></ImageGallery>
+      
+       <div className="product-images-heading">
+        <span>Product images ({images.length}/10)</span>
+      </div>
+      <ImageGallery images={images} onChange={(i) => { onImagesChange(i) }} onRemove={removeImage}></ImageGallery>
 
       <label htmlFor={inputId}>Image URL</label>
 
@@ -114,64 +119,7 @@ export function ImagesEditor({ images, onImagesChange, disabled }: Props) {
         </p>
       )}
 
-      <div className="product-images-heading">
-        <span>Product images ({images.length}/10)</span>
-      </div>
-
     </div>
   );
 }
 
-type ImageGalleryProps = {
-  images: string[];
-  onChange: (images: string[]) => void
-};
-
-export function ImageGallery({ images, onChange }: ImageGalleryProps) {
-  const [from, setFrom] = useState<number | null>(null);
-
-
-  function handleDragStart(index: number) {
-    setFrom(index);
-  }
-
-  function handleDragOver(event: React.DragEvent<HTMLImageElement>) {
-    event.preventDefault();
-  }
-
-  function handleDragEnd() {
-    setFrom(null);
-  }
-
-  function handleDrop(to: number) {
-    if (from === null) return;
-
-    const newImages = [...images];
-    const [selectedImage] = newImages.splice(from, 1);
-
-    newImages.splice(to, 0, selectedImage);
-
-    onChange(newImages);
-    setFrom(null);
-
-  }
-
-  return (
-    <div className="image-container">
-      {images.map((image, i) => (
-        <img key={i}
-          className={from === i ? "dragging" : ""}
-          src={image}
-          draggable={true}
-
-          onDragStart={() => { handleDragStart(i) }}
-          onDragOver={handleDragOver}
-          onDrop={() => handleDrop(i)}
-          onDragEnd={handleDragEnd}
-        />
-
-      ))}
-    </div>
-  )
-
-}
