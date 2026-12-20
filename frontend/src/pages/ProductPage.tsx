@@ -162,9 +162,6 @@ function ProductDetails({product}:{product: Product}){
         )}
 
       </div>
-
-      <div>
-        <ImageGallery images={product.images}></ImageGallery></div>
     </main>
   );
 
