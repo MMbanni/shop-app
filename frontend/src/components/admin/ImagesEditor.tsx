@@ -11,7 +11,7 @@ type Props = {
   serverError?: string;
 };
 
-export function ImagesEditor({ images, onImagesChange, disabled }: Props) {
+export function ImagesEditor({ images, onImagesChange, disabled, serverError }: Props) {
 
   const [url, setUrl] = useState("");
   const [error, setError] = useState<string | null>(null);
@@ -19,6 +19,8 @@ export function ImagesEditor({ images, onImagesChange, disabled }: Props) {
 
   const inputId = useId();
   const errorId = useId();
+  const message = error ?? serverError;
+
 
 
   function addImage() {
@@ -67,19 +69,19 @@ export function ImagesEditor({ images, onImagesChange, disabled }: Props) {
 
 
   return (
-    <div className="product-images-field">      
-       <div className="product-images-heading">
+    <div className="product-images-field">
+      <div className="product-images-heading">
         <span>Product images ({images.length}/10)</span>
       </div>
 
       <ImageGallery
-      images={images}
-      onChange={(i) => { onImagesChange(i) }} 
-      onRemove={removeImage}
+        images={images}
+        onChange={(i) => { onImagesChange(i) }}
+        onRemove={removeImage}
+        disabled={disabled}
       />
 
       <label htmlFor={inputId}>Image URL</label>
-
       <div className="product-image-add">
         <input
           id={inputId}
@@ -99,14 +101,14 @@ export function ImagesEditor({ images, onImagesChange, disabled }: Props) {
         <button
           type="button"
           className="button"
-          disabled={images.length >= 10}
+          disabled={disabled || images.length >= 10}
           onClick={addImage}
         >
           Add image
         </button>
       </div>
 
-      {error && (
+      {message && (
         <p id={errorId} className="field-error" role="alert">
           {error}
         </p>
@@ -115,13 +117,6 @@ export function ImagesEditor({ images, onImagesChange, disabled }: Props) {
       <p role="status" className="product-image-status">
         {announcement}
       </p>
-
-      {!images.length && (
-        <p className="product-images-empty">
-          No images yet. Add your first image above.
-        </p>
-      )}
-
     </div>
   );
 }

@@ -44,9 +44,12 @@ export function ImageGallery({ images, onChange, onRemove, disabled }: ImageGall
 
   function handleDragEnd() {
     setFromIndex(null);
+    setToIndex(null);
   }
 
   function handleDrop(event: DragEvent, to: number) {
+    event.preventDefault();
+    event.stopPropagation();
     if (fromIndex !== null) {
       moveImage(fromIndex, to);
     }
