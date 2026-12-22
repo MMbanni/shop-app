@@ -47,6 +47,7 @@ export function ProductFormModal({
   const [editAttributeValue, setEditAttributeValue] = useState("");
 
   const isEditing = Boolean(editingKey);
+  const attributeMessage = attributeError ?? errors.attributes;
 
   useEffect(() => {
     const dialog = dialogRef.current;
@@ -101,7 +102,7 @@ export function ProductFormModal({
       return;
     }
 
-    delete attributes[editingKey]
+    if (name !== editingKey) delete attributes[editingKey]
 
     if (!name || !value) {
       setAttributeError("Enter both an attribute name and a value.");

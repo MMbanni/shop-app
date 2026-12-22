@@ -1,10 +1,9 @@
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { api } from "../lib/api";
 import { useNavigate, useParams } from "react-router-dom";
-import { getApiError } from "../lib/ApiError";
+import { getApiError, getErrorMessage } from "../lib/ApiError";
 import { money } from "../lib/money";
 import { useState } from "react";
-import { getErrorMessage } from "../lib/ApiError";
 import { useAuth } from "../context/AuthContext";
 import { Product } from "../types";
 import "./ProductPage.css"
