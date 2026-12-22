@@ -1,5 +1,5 @@
 
-import { useId, useState } from "react";
+import { useId, useRef, useState } from "react";
 import "./ProductImagesEditor.css";
 import { ImageGallery } from "./ImageGallery";
 
@@ -8,6 +8,7 @@ type Props = {
   images: string[];
   onImagesChange: (images: string[]) => void;
   disabled?: boolean;
+  serverError?: string;
 };
 
 export function ImagesEditor({ images, onImagesChange, disabled }: Props) {
@@ -16,11 +17,12 @@ export function ImagesEditor({ images, onImagesChange, disabled }: Props) {
   const [error, setError] = useState<string | null>(null);
   const [announcement, setAnnouncement] = useState("");
 
-  const titleId = useId();
   const inputId = useId();
   const errorId = useId();
 
+
   function addImage() {
+    if (disabled) return;
     const next = url.trim();
 
     if (images.length >= 10) {
@@ -54,26 +56,27 @@ export function ImagesEditor({ images, onImagesChange, disabled }: Props) {
     setUrl("");
     setError(null);
     setAnnouncement("Image added.");
-
-
   }
 
 
   function removeImage(index: number) {
-    const newImages = [...images];
-    newImages.filter((_, i) => i !== index);
+    onImagesChange(images.filter((_, i) => i !== index));
     setError(null);
     setAnnouncement(`Image ${index + 1} removed.`);
   }
 
 
   return (
-    <div className="product-images-field">
-      
+    <div className="product-images-field">      
        <div className="product-images-heading">
         <span>Product images ({images.length}/10)</span>
       </div>
-      <ImageGallery images={images} onChange={(i) => { onImagesChange(i) }} onRemove={removeImage}></ImageGallery>
+
+      <ImageGallery
+      images={images}
+      onChange={(i) => { onImagesChange(i) }} 
+      onRemove={removeImage}
+      />
 
       <label htmlFor={inputId}>Image URL</label>
 

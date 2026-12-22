@@ -102,7 +102,7 @@ export function ProductFormModal({
       return;
     }
 
-    if (name !== editingKey) delete attributes[editingKey]
+    if (name !== editingKey) delete attributes[editingKey];
 
     if (!name || !value) {
       setAttributeError("Enter both an attribute name and a value.");
