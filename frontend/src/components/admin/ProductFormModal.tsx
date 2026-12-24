@@ -435,22 +435,22 @@ export function ProductFormModal({
                 </button>
               </div>
               {attributeMessage && (
-              <p role="alert" className="field-error">{attributeMessage}</p>
-            )}
+                <p role="alert" className="field-error">{attributeMessage}</p>
+              )}
             </section>
           </div>
           <div className="product-form-section">
             <ImagesEditor
               images={form.images}
-              onImagesChange={(images) => {
-                onImagesChange(images);
-              }}
+              onImagesChange={onImagesChange}
+              serverError={errors.images}
               disabled={isSubmitting}
             />
           </div>
         </div>
 
         <footer className="modal-actions product-form-footer">
+          {submitError && <p className="modal-error" role="alert">{submitError}</p>}
           <div className="product-form-footer-row">
             <span className="product-form-footer-note">Changes are applied when you save.</span>
             <div className="product-form-buttons">
