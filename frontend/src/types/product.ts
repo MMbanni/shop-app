@@ -25,3 +25,10 @@ export type ProductForm = {
 };
 
 export type ProductFormErrors = Partial<Record<keyof ProductForm, string>>;
+
+export type PriceRange = {
+  min: number;
+  max: number;
+};
+
+export type Filters = Record<string, Set<string>>;

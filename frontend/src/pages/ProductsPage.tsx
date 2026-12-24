@@ -1,27 +1,33 @@
-import { useQuery, useQueryClient } from "@tanstack/react-query";
+import { useQuery } from "@tanstack/react-query";
 import { ProductCard } from "../components/ProductCard";
 import { api } from "../lib/api";
 import { useEffect, useRef, useState } from "react";
 import { FloatingMessage } from "../components/messages/FloatingMessage";
 import { ProductFilter } from "../components/ProductFilter";
 import { ButtonMessage } from "../types/components";
+import { PriceRange, Filters } from "../types/product";
 import "./ProductsPage.css"
 
-export type PriceRange = {
-  min: number;
-  max: number;
-};
-
-export type Filters = Record<string, Set<string>>;
 export type SelectedFilters = Record<string, string[]>;
-
-
 
 export function ProductsPage() {
   const [priceQuery, setPriceQuery] = useState<PriceRange | null>(null);
   const [activeFilters, setActiveFilters] = useState<Filters>({});
-  useEffect(()=> console.log(activeFilters), [activeFilters]
-  )
+  const [cartMessage, setCartMessage] = useState<ButtonMessage | null>(null);
+  const [cartMessageVisible, setCartMessageVisible] = useState<boolean>(false);
+  const messageTimer = useRef<number | undefined>(undefined);
+
+  useEffect(() => {
+    return () => window.clearTimeout(messageTimer.current);
+  }, []);
+
+  function showCartMessage(message: ButtonMessage) {
+    window.clearTimeout(messageTimer.current);
+    setCartMessage(message);
+    setCartMessageVisible(true);
+
+    messageTimer.current = window.setTimeout(() => setCartMessageVisible(false), 3000);
+  }
 
   const { data: allProducts = [],
     isSuccess: catalogLoaded
@@ -30,17 +36,17 @@ export function ProductsPage() {
     queryFn: api.products,
   });
 
-  const attributes = allProducts.flatMap((product) => Object.keys(product.attributes)); 
+  const attributes = allProducts.flatMap((product) => Object.keys(product.attributes));
   const keys = [...new Set(attributes)];
 
   const filters: Filters = {}
-  keys.forEach((key)=>{
+  keys.forEach((key) => {
     filters[key] = new Set
   })
 
-  allProducts.forEach((product)=>{
-    for(const key of keys){
-      if(product.attributes[key]){
+  allProducts.forEach((product) => {
+    for (const key of keys) {
+      if (product.attributes[key]) {
         filters[key].add(product.attributes[key])
       }
     }
@@ -49,21 +55,19 @@ export function ProductsPage() {
 
   const maxAllowed = Math.max(
     0,
-    ...allProducts.map(product=>product.price)
+    ...allProducts.map(product => product.price)
   )
 
   const effectiveRange = priceQuery ?? {
-    min:0,
+    min: 0,
     max: maxAllowed
   }
 
-    useEffect(() => {
-    return () => window.clearTimeout(messageTimer.current);
-  }, []);
   
+
   const selectedAttributes = Object.fromEntries(
     Object.entries(activeFilters).map(
-      ([key,value])=> [key,[...value]]
+      ([key, value]) => [key, [...value]]
     )
   )
 
@@ -73,27 +77,6 @@ export function ProductsPage() {
     enabled: catalogLoaded
   });
 
-
-  const [cartMessage, setCartMessage] = useState<ButtonMessage | null>(null);
-  const [cartMessageVisible, setCartMessageVisible] = useState<boolean>(false);
-
-
-  const messageTimer = useRef<number | undefined>(undefined);
-
-  useEffect(() => {
-    return () => window.clearTimeout(messageTimer.current);
-  }, []);
-
-  function showCartMessage(message: ButtonMessage) {
-    window.clearTimeout(messageTimer.current);
-
-    setCartMessage(message);
-    setCartMessageVisible(true);
-
-    messageTimer.current = window.setTimeout(() => {
-      setCartMessageVisible(false);
-    }, 3000);
-  }
 
   if (isError) {
     return (
@@ -113,12 +96,12 @@ export function ProductsPage() {
         <h1>Products</h1>
       </div>
       <div className="products-container">
-        
-        { catalogLoaded &&
-        <ProductFilter
-          filters={filters} activeFilters={activeFilters} setActiveFilters={setActiveFilters}maxAllowed = {maxAllowed} priceRange={effectiveRange} onPriceChange={setPriceQuery}></ProductFilter>
+
+        {catalogLoaded &&
+          <ProductFilter
+            filters={filters} activeFilters={activeFilters} setActiveFilters={setActiveFilters} maxAllowed={maxAllowed} priceRange={effectiveRange} onPriceChange={setPriceQuery}></ProductFilter>
         }
-        { products && products?.length < 1 && <p>No products found, please widen your search</p>
+        {products && products?.length < 1 && <p>No products found, please widen your search</p>
 
         }
 
@@ -128,7 +111,7 @@ export function ProductsPage() {
             <ProductCard
               key={product.id}
               product={product}
-              onAddSuccess={(button) => showCartMessage({text:`${product.name} added to cart`, anchor: button})}
+              onAddSuccess={(button) => showCartMessage({ text: `${product.name} added to cart`, anchor: button })}
 
             />)}
         </section>
