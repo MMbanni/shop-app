@@ -317,160 +317,164 @@ export function ProductFormModal({
                 )}
               </label>
             </section>
-            <section className="product-form-section product-form-attributes">
-            <div className="product-form-section-heading">
-              <h3>Product attributes</h3>
-            </div>
+            <section className="product-form-section product-form-attributes"
+              onChange={() => setAttributeError(null)}
+            >
+              <div className="product-form-section-heading">
+                <h3>Product attributes</h3>
+              </div>
 
-            {Object.keys(form.attributes).length > 0 ? (
-              <dl className="product-attribute-list">
-                {Object.entries(form.attributes).map(([key, value]) => (
-                  <div className="product-attribute-row" key={key}>
-                    {editingKey === key ? (
-                      <>
-                        <dt>
-                          <input
-                            aria-label="Edit attribute name"
-                            value={editAttributeName}
-                            onChange={(event) => setEditAttributeName(event.target.value)}
-                            onKeyDown={(event) => handleAttributeEnter(event, editAttribute)}
-                            disabled={isSubmitting}
+              {Object.keys(form.attributes).length > 0 ? (
+                <dl className="product-attribute-list">
+                  {Object.entries(form.attributes).map(([key, value]) => (
+                    <div className="product-attribute-row" key={key}>
+                      {editingKey === key ? (
+                        <>
+                          <dt>
+                            <input
+                              aria-label="Edit attribute name"
+                              value={editAttributeName}
+                              onChange={(event) => setEditAttributeName(event.target.value)}
+                              onKeyDown={(event) => handleAttributeEnter(event, editAttribute)}
+                              disabled={isSubmitting}
 
-                          />
-                        </dt>
-                        <dd>
-                          <input
-                            aria-label="Edit attribute value"
-                            value={editAttributeValue}
-                            onChange={(event) => setEditAttributeValue(event.target.value)}
-                            onKeyDown={(event) => handleAttributeEnter(event, editAttribute)}
-                            disabled={isSubmitting}
-                          />
-                        </dd>
-                        <dd className="product-attribute-actions">
-                          <button
-                            type="button"
-                            className="product-attribute-button confirm"
-                            onClick={editAttribute}
-                            disabled={isSubmitting}
-                            aria-label={`Confirm edit of ${key}`}
-                            title="Confirm edit"
-                          >
-                            <Check size={16} aria-hidden="true" />
-                          </button>
+                            />
+                          </dt>
+                          <dd>
+                            <input
+                              aria-label="Edit attribute value"
+                              value={editAttributeValue}
+                              onChange={(event) => setEditAttributeValue(event.target.value)}
+                              onKeyDown={(event) => handleAttributeEnter(event, editAttribute)}
+                              disabled={isSubmitting}
+                            />
+                          </dd>
+                          <dd className="product-attribute-actions">
+                            <button
+                              type="button"
+                              className="product-attribute-button confirm"
+                              onClick={editAttribute}
+                              disabled={isSubmitting}
+                              aria-label={`Confirm edit of ${key}`}
+                              title="Confirm edit"
+                            >
+                              <Check size={16} aria-hidden="true" />
+                            </button>
 
-                          <button
-                            type="button"
-                            className="product-attribute-button"
-                            onClick={cancelEdit}
-                            disabled={isSubmitting}
-                            aria-label={`Cancel edit of ${key}`}
-                            title="Cancel edit"
-                          >
-                            <X size={16} aria-hidden="true" />
-                          </button>
-                        </dd>
-                      </>
-                    ) : (
-                      <>
-                        <dt>{key}</dt>
-                        <dd>{value}</dd>
-                        <dd className="product-attribute-actions">
-                          <button
-                            type="button"
-                            className="product-attribute-button"
-                            onClick={() => startEdit(key, value)}
-                            disabled={isSubmitting || isEditing}
-                            aria-label={`Edit ${key}`}
-                            title="Edit attribute"
-                          >
-                            <Pencil size={16} aria-hidden="true" />
-                          </button>
+                            <button
+                              type="button"
+                              className="product-attribute-button"
+                              onClick={cancelEdit}
+                              disabled={isSubmitting}
+                              aria-label={`Cancel edit of ${key}`}
+                              title="Cancel edit"
+                            >
+                              <X size={16} aria-hidden="true" />
+                            </button>
+                          </dd>
+                        </>
+                      ) : (
+                        <>
+                          <dt>{key}</dt>
+                          <dd>{value}</dd>
+                          <dd className="product-attribute-actions">
+                            <button
+                              type="button"
+                              className="product-attribute-button"
+                              onClick={() => startEdit(key, value)}
+                              disabled={isSubmitting || isEditing}
+                              aria-label={`Edit ${key}`}
+                              title="Edit attribute"
+                            >
+                              <Pencil size={16} aria-hidden="true" />
+                            </button>
 
-                          <button
-                            type="button"
-                            className="product-attribute-button danger"
-                            onClick={() => removeAttribute(key)}
-                            disabled={isSubmitting || isEditing}
-                            aria-label={`Remove ${key}`}
-                            title="Remove attribute"
-                          >
-                            <Trash2 size={16} aria-hidden="true" />
-                          </button>
-                        </dd>
-                      </>
-                    )}
-                  </div>
-                ))}
-              </dl>
-            ) : (
-              <p className="product-form-empty-attributes">No specifications added.</p>
+                            <button
+                              type="button"
+                              className="product-attribute-button danger"
+                              onClick={() => removeAttribute(key)}
+                              disabled={isSubmitting || isEditing}
+                              aria-label={`Remove ${key}`}
+                              title="Remove attribute"
+                            >
+                              <Trash2 size={16} aria-hidden="true" />
+                            </button>
+                          </dd>
+                        </>
+                      )}
+                    </div>
+                  ))}
+                </dl>
+              ) : (
+                <p className="product-form-empty-attributes">No specifications added.</p>
+              )}
+
+              <div className="product-attribute-add">
+                <label>
+                  Attribute
+                  <input
+                    placeholder="e.g. Colour"
+                    value={addAttributeName}
+                    onChange={(event) => setAddAttributeName(event.target.value)}
+                    onKeyDown={(event) => handleAttributeEnter(event, addAttribute)}
+                    disabled={isSubmitting || isEditing}
+                  />
+                </label>
+                <label>
+                  Value
+                  <input
+                    placeholder="e.g. Midnight"
+                    value={addAttributeValue}
+                    onChange={(event) => setAddAttributeValue(event.target.value)}
+                    onKeyDown={(event) => handleAttributeEnter(event, addAttribute)}
+                    disabled={isSubmitting || isEditing}
+                  />
+                </label>
+                <button type="button" className="button ghost" onClick={addAttribute} disabled={isSubmitting || isEditing}>
+                  <Plus size={16} aria-hidden="true" /> Add
+                </button>
+              </div>
+              {attributeMessage && (
+              <p role="alert" className="field-error">{attributeMessage}</p>
             )}
-
-            <div className="product-attribute-add">
-              <label>
-                Attribute
-                <input
-                  placeholder="e.g. Colour"
-                  value={addAttributeName}
-                  onChange={(event) => setAddAttributeName(event.target.value)}
-                  onKeyDown={(event) => handleAttributeEnter(event, addAttribute)}
-                  disabled={isSubmitting || isEditing}
-                />
-              </label>
-              <label>
-                Value
-                <input
-                  placeholder="e.g. Midnight"
-                  value={addAttributeValue}
-                  onChange={(event) => setAddAttributeValue(event.target.value)}
-                  onKeyDown={(event) => handleAttributeEnter(event, addAttribute)}
-                  disabled={isSubmitting || isEditing}
-                />
-              </label>
-              <button type="button" className="button ghost" onClick={addAttribute} disabled={isSubmitting || isEditing}>
-                <Plus size={16} aria-hidden="true" /> Add
-              </button>
-            </div>
-
-          </section>
+            </section>
           </div>
           <div className="product-form-section">
-              <ImagesEditor
-                images={form.images}
-                onImagesChange={(images) => {
-                  onImagesChange(images);
-                }}
-                disabled={isSubmitting}
-              />
-            </div>
+            <ImagesEditor
+              images={form.images}
+              onImagesChange={(images) => {
+                onImagesChange(images);
+              }}
+              disabled={isSubmitting}
+            />
+          </div>
         </div>
 
-      <footer className="modal-actions product-form-footer">
-        <div className="product-form-footer-row">
+        <footer className="modal-actions product-form-footer">
+          <div className="product-form-footer-row">
             <span className="product-form-footer-note">Changes are applied when you save.</span>
             <div className="product-form-buttons">
 
-        <button
-          type="button"
-          className="button ghost"
-          onClick={onClose}
-          disabled={isSubmitting}
-        >
-          Cancel
-        </button>
+              <button
+                type="button"
+                className="button ghost"
+                onClick={onClose}
+                disabled={isSubmitting}
+              >
+                Cancel
+              </button>
 
-        <button
-          type="submit"
-          className="button"
-          disabled={isSubmitting}
-        >
-          {isSubmitting ? "Saving..." : submitLabel}
-        </button>
-        </div>
-        </div>
-      </footer>
-    </form>
+              <button
+                type="submit"
+                className="button"
+                disabled={isSubmitting}
+              >
+                {isSubmitting ? "Saving..." : submitLabel}
+              </button>
+            </div>
+          </div>
+        </footer>
+      </form>
     </dialog >
 
   );
