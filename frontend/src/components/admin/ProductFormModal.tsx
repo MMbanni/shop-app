@@ -55,6 +55,10 @@ export function ProductFormModal({
     return () => dialog?.close();
   }, []);
 
+
+
+
+
   function addAttribute() {
     const name = addAttributeName.trim();
     const value = addAttributeValue.trim();
@@ -215,11 +219,13 @@ export function ProductFormModal({
               className="product-form-section product-details"
               aria-labelledby={"details"}
             >
-              <h3>Product details</h3>
+              <h3 id="details">Product details</h3>
               <label>
                 <span>Product name</span>
                 <input
                   name="name"
+                  required
+                  pattern=".*\S.*"
                   value={form.name}
                   onChange={onChange}
                   disabled={isSubmitting}
@@ -229,7 +235,7 @@ export function ProductFormModal({
                   }
                 />
                 {errors.name &&
-                  <span className="field-error" role="alert">{errors.name}</span>
+                  <span id="name-error" className="field-error" role="alert">{errors.name}</span>
                 }
               </label>
 
@@ -238,6 +244,7 @@ export function ProductFormModal({
                   <span>Price (SEK)</span>
                   <input
                     name="price"
+                    required
                     type="number"
                     min="0"
                     step="0.01"
@@ -264,6 +271,7 @@ export function ProductFormModal({
                   Stock
                   <input
                     name="stock"
+                    required
                     type="number"
                     min="0"
                     step="1"
@@ -304,6 +312,9 @@ export function ProductFormModal({
                     errors.description ? "description-error" : undefined
                   }
                 />
+                {errors.description && (
+                  <span id="description-error" className="field-error" role="alert">{errors.description}</span>
+                )}
               </label>
             </section>
             <section className="product-form-section product-form-attributes">
