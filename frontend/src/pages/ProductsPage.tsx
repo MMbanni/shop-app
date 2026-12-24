@@ -14,7 +14,7 @@ export function ProductsPage() {
   const [priceQuery, setPriceQuery] = useState<PriceRange | null>(null);
   const [activeFilters, setActiveFilters] = useState<Filters>({});
   const [cartMessage, setCartMessage] = useState<ButtonMessage | null>(null);
-  const [cartMessageVisible, setCartMessageVisible] = useState<boolean>(false);
+  const [cartMessageVisible, setCartMessageVisible] = useState(false);
   const messageTimer = useRef<number | undefined>(undefined);
 
   useEffect(() => {
