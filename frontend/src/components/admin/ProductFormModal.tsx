@@ -55,10 +55,6 @@ export function ProductFormModal({
     return () => dialog?.close();
   }, []);
 
-
-
-
-
   function addAttribute() {
     const name = addAttributeName.trim();
     const value = addAttributeValue.trim();
