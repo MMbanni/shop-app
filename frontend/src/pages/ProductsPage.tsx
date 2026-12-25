@@ -7,6 +7,7 @@ import { ProductFilter } from "../components/ProductFilter";
 import { ButtonMessage } from "../types/components";
 import { PriceRange, Filters } from "../types/product";
 import "./ProductsPage.css"
+import { getErrorMessage } from "../lib/ApiError";
 
 export type SelectedFilters = Record<string, string[]>;
 
@@ -32,14 +33,14 @@ export function ProductsPage() {
   const catalog = useQuery({
     queryKey: ["all-products"],
     queryFn: api.products,
-  }); 
+  });
 
   const filters: Filters = Object.create(null);
   let maxAllowed = 0;
-  
-  for(const product of catalog.data ?? []){
+
+  for (const product of catalog.data ?? []) {
     maxAllowed = Math.max(maxAllowed, product.price)
-    for(const [key,value] of Object.entries(product.attributes ??{})){
+    for (const [key, value] of Object.entries(product.attributes ?? {})) {
       if (!value) continue;
       filters[key] ??= new Set<string>();
       filters[key].add(value);
@@ -57,57 +58,58 @@ export function ProductsPage() {
     )
   )
 
-  const { data: products, isLoading, isError, error } = useQuery({
+  const results = useQuery({
     queryKey: ["products", effectiveRange, selectedAttributes],
     queryFn: () => api.filterProducts(effectiveRange, selectedAttributes),
     enabled: Boolean(catalog.data?.length)
   });
 
 
-  if (isError) {
-    return (
-      <p className="page-message error">
-        {error instanceof Error
-          ? error.message
-          : "Could not load products"
-        }
-
-      </p>
-    );
-  }
-
   return (
     <main className="page-shell">
       <div className="page-heading">
         <h1>Products</h1>
       </div>
-      <div className="products-container">
+      {catalog.isPending && <p role="status">Loading products…</p>}
+      {catalog.isError && (
+        <div role="alert">
+          <p className="error">{getErrorMessage(catalog.error)}</p>
+          <button className="button ghost" onClick={() => catalog.refetch()}>Retry</button>
+        </div>
+      )}
+      {catalog.data?.length === 0 && <p>No products are available yet.</p>}
 
-        {catalog.data?.length &&
+      {!!catalog.data?.length && (
+
+        <div className="products-container">
           <ProductFilter
-            filters={filters} activeFilters={activeFilters} setActiveFilters={setActiveFilters} maxAllowed={maxAllowed} priceRange={effectiveRange} onPriceChange={setPriceQuery}></ProductFilter>
-        }
-        {products && products?.length < 1 && <p>No products found, please widen your search</p>
+            filters={filters}
+            activeFilters={activeFilters}
+            setActiveFilters={setActiveFilters}
+            maxAllowed={maxAllowed}
+            priceRange={effectiveRange}
+            onPriceChange={setPriceQuery}
+          />
+          <section className="product-grid">                      
+            {results.data?.length === 0 && <p>No products found, please widen your search</p>}
+            {results.isLoading && <p>Loading products...</p>}
+            
+            {results.data?.map((product) =>
+              <ProductCard
+                key={product.id}
+                product={product}
+                onAddSuccess={(button) => showCartMessage({ text: `${product.name} added to cart`, anchor: button })}
 
-        }
-
-        <section className="product-grid">
-          {isLoading && <p>Loading products...</p>}
-          {products?.map((product) =>
-            <ProductCard
-              key={product.id}
-              product={product}
-              onAddSuccess={(button) => showCartMessage({ text: `${product.name} added to cart`, anchor: button })}
-
-            />)}
-        </section>
-        <FloatingMessage
-          className="added-to-cart-message"
-          message={cartMessage?.text ?? ""}
-          anchor={cartMessage?.anchor ?? null}
-          visible={cartMessageVisible}
-        />
-      </div>
+              />)}
+          </section>
+          <FloatingMessage
+            className="added-to-cart-message"
+            message={cartMessage?.text ?? ""}
+            anchor={cartMessage?.anchor ?? null}
+            visible={cartMessageVisible}
+          />
+        </div>
+      )}
 
     </main>
   );
