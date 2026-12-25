@@ -34,7 +34,7 @@ export function ProductsPage() {
     queryFn: api.products,
   }); 
 
-  const filters: Filters = {};
+  const filters: Filters = Object.create(null);
   let maxAllowed = 0;
   
   for(const product of catalog.data ?? []){
