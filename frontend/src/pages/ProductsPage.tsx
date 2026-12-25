@@ -40,6 +40,7 @@ export function ProductsPage() {
   for(const product of catalog.data ?? []){
     maxAllowed = Math.max(maxAllowed, product.price)
     for(const [key,value] of Object.entries(product.attributes ??{})){
+      if (!value) continue;
       filters[key] ??= new Set<string>();
       filters[key].add(value);
     }
@@ -49,8 +50,6 @@ export function ProductsPage() {
     min: 0,
     max: maxAllowed
   }
-
-  
 
   const selectedAttributes = Object.fromEntries(
     Object.entries(activeFilters).map(
