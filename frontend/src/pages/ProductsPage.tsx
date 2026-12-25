@@ -29,34 +29,21 @@ export function ProductsPage() {
     messageTimer.current = window.setTimeout(() => setCartMessageVisible(false), 3000);
   }
 
-  const { data: allProducts = [],
-    isSuccess: catalogLoaded
-  } = useQuery({
+  const catalog = useQuery({
     queryKey: ["all-products"],
     queryFn: api.products,
-  });
+  }); 
 
-  const attributes = allProducts.flatMap((product) => Object.keys(product.attributes));
-  const keys = [...new Set(attributes)];
-
-  const filters: Filters = {}
-  keys.forEach((key) => {
-    filters[key] = new Set
-  })
-
-  allProducts.forEach((product) => {
-    for (const key of keys) {
-      if (product.attributes[key]) {
-        filters[key].add(product.attributes[key])
-      }
+  const filters: Filters = {};
+  let maxAllowed = 0;
+  
+  for(const product of catalog.data ?? []){
+    maxAllowed = Math.max(maxAllowed, product.price)
+    for(const [key,value] of Object.entries(product.attributes ??[])){
+      filters[key] ??= new Set<string>();
+      filters[key].add(value);
     }
-  })
-
-
-  const maxAllowed = Math.max(
-    0,
-    ...allProducts.map(product => product.price)
-  )
+  }
 
   const effectiveRange = priceQuery ?? {
     min: 0,
@@ -74,7 +61,7 @@ export function ProductsPage() {
   const { data: products, isLoading, isError, error } = useQuery({
     queryKey: ["products", effectiveRange, selectedAttributes],
     queryFn: () => api.filterProducts(effectiveRange, selectedAttributes),
-    enabled: catalogLoaded
+    enabled: Boolean(catalog.data?.length)
   });
 
 
@@ -97,7 +84,7 @@ export function ProductsPage() {
       </div>
       <div className="products-container">
 
-        {catalogLoaded &&
+        {catalog.data?.length &&
           <ProductFilter
             filters={filters} activeFilters={activeFilters} setActiveFilters={setActiveFilters} maxAllowed={maxAllowed} priceRange={effectiveRange} onPriceChange={setPriceQuery}></ProductFilter>
         }
