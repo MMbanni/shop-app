@@ -53,7 +53,7 @@ export function ProductsPage() {
 
   const selectedAttributes = Object.fromEntries(
     Object.entries(activeFilters).map(
-      ([key, value]) => [key, [...value]]
+      ([key, value]) => [key, [...value].sort()]
     )
   )
 
