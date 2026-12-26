@@ -39,12 +39,15 @@ export function Slider({ maxAllowed, priceRange, onPriceChange }: SliderProps) {
   }
 
   function handlePointerUp(event: PointerEvent<HTMLDivElement>) {
+    if (!event.currentTarget.hasPointerCapture(event.pointerId)) return;
     if (draft) onPriceChange(draft);
     setDraft(null);
+    
   }
 
 
   function handlePointerMove(event: PointerEvent<HTMLDivElement>, handle: Handle) {
+    if (!event.currentTarget.hasPointerCapture(event.pointerId)) return;
     if (!track.current) return;
 
     const rect = track.current.getBoundingClientRect();
