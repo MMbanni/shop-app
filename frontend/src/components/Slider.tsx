@@ -1,6 +1,6 @@
 import React, { useRef, useState } from "react";
 import "./ProductFilter.css"
-import { PriceRange } from "../pages/ProductsPage";
+import { PriceRange } from "../types/product";
 
 type SliderProps = {
   maxAllowed: number;
