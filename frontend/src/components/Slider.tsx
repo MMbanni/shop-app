@@ -58,50 +58,37 @@ export function Slider({ maxAllowed, priceRange, onPriceChange }: SliderProps) {
   }
 
   return (
-    <>
-      <div ref={track} className="slider-track">
-        <div
-          className="slider-min"
-          onPointerDown={event => {
-            if (event.isPrimary && event.button === 0) {
-              event.currentTarget.setPointerCapture(event.pointerId);
-            }
-          }}
-          onPointerMove={event => handlePointerMove(event, "min")}
-          onPointerUp={handlePointerUp}
-          onPointerCancel={() => setDraft(null)}
-          onLostPointerCapture={() => setDraft(null)}
+  <div ref={track} className="slider-track">
+    <div
+      className="slider-active"
+      style={{
+        left: `${left}%`,
+        width: `${right - left}%`
+      }}
+    />
 
-          style={{ left: ` ${left}%` }}
-        ></div>
+    {(["min", "max"] as const).map(handle => (
+      <div
+        key={handle}
+        className={`slider-${handle}`}
+        style={{
+          left: `${handle === "min" ? left : right}%`
+        }}
+        onPointerDown={event => {
+          if (event.isPrimary && event.button === 0) {
+            event.currentTarget.setPointerCapture(event.pointerId);
+          }
+        }}
+        onPointerMove={event => handlePointerMove(event, handle)}
+        onPointerUp={handlePointerUp}
+        onPointerCancel={() => setDraft(null)}
+        onLostPointerCapture={() => setDraft(null)}
+      />
+    ))}
 
-        <div className="slider-active"
-          style={{
-            left: `${left}%`,
-            width: `${right - left}%`
-          }}
-        >
-
-        </div>
-
-        <div className="slider-max"
-          onPointerDown={event => {
-            if (event.isPrimary && event.button === 0) {
-              event.currentTarget.setPointerCapture(event.pointerId);
-            }
-          }}
-          onPointerMove={event => handlePointerMove(event, "max")}
-          onPointerUp={handlePointerUp}
-          onPointerCancel={() => setDraft(null)}
-          onLostPointerCapture={() => setDraft(null)}
-
-          style={{ left: ` ${right}%` }}
-        ></div>
-        <p>{range.min}</p>
-        <p>{range.max}</p>
-
-      </div>
-    </>
-  )
+    <p>{range.min}</p>
+    <p>{range.max}</p>
+  </div>
+);
 
 }
