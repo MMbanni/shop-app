@@ -42,7 +42,7 @@ export function Slider({ maxAllowed, priceRange, onPriceChange }: SliderProps) {
     if (!event.currentTarget.hasPointerCapture(event.pointerId)) return;
     if (draft) onPriceChange(draft);
     setDraft(null);
-    
+
   }
 
 
@@ -58,37 +58,46 @@ export function Slider({ maxAllowed, priceRange, onPriceChange }: SliderProps) {
   }
 
   return (
-  <div ref={track} className="slider-track">
-    <div
-      className="slider-active"
-      style={{
-        left: `${left}%`,
-        width: `${right - left}%`
-      }}
-    />
-
-    {(["min", "max"] as const).map(handle => (
+    <div ref={track} className="slider-track">
       <div
-        key={handle}
-        className={`slider-${handle}`}
+        className="slider-active"
         style={{
-          left: `${handle === "min" ? left : right}%`
+          left: `${left}%`,
+          width: `${right - left}%`
         }}
-        onPointerDown={event => {
-          if (event.isPrimary && event.button === 0) {
-            event.currentTarget.setPointerCapture(event.pointerId);
-          }
-        }}
-        onPointerMove={event => handlePointerMove(event, handle)}
-        onPointerUp={handlePointerUp}
-        onPointerCancel={() => setDraft(null)}
-        onLostPointerCapture={() => setDraft(null)}
       />
-    ))}
 
-    <p>{range.min}</p>
-    <p>{range.max}</p>
-  </div>
-);
+      {(["min", "max"] as const).map(handle => (
+        <div
+          key={handle}
+          className={`slider-${handle}`}
+          style={{
+            left: `${handle === "min" ? left : right}%`
+          }}
+          role="slider"
+          aria-label={
+            handle === "min"
+              ? "Minimum price in SEK"
+              : "Maximum price in SEK"
+          }
+          aria-valuemin={bounds(handle).low}
+          aria-valuemax={bounds(handle).high}
+          aria-valuenow={range[handle]}
+          onPointerDown={event => {
+            if (event.isPrimary && event.button === 0) {
+              event.currentTarget.setPointerCapture(event.pointerId);
+            }
+          }}
+          onPointerMove={event => handlePointerMove(event, handle)}
+          onPointerUp={handlePointerUp}
+          onPointerCancel={() => setDraft(null)}
+          onLostPointerCapture={() => setDraft(null)}
+        />
+      ))}
+
+      <p>{range.min}</p>
+      <p>{range.max}</p>
+    </div>
+  );
 
 }
