@@ -15,10 +15,6 @@ export function AdminUsersPage() {
   const [selectedTab, setSelectedTab] = useState<AdminUserTab>("ALL");
   const [suspendingUserId, setSuspendingUserId] = useState<number | null>(null);
   const [suspendingDuration, setSuspendingDuration] = useState<string>("");
-  const [suspending, setSuspending] = useState<boolean>(false);
-
-
-
 
   function suspend(id: number, duration: string) {
     changeUserStatus.mutate(
@@ -45,19 +41,16 @@ export function AdminUsersPage() {
   function handleSuspending(userId: number) {
     changeUserStatus.reset();
     setSuspendingDuration("");
-    setSuspending(true);
     setSuspendingUserId(userId);
   }
 
   function handleChange(event: React.ChangeEvent<HTMLInputElement>) {
     const value = event.target.value;
-    console.log(value);
 
     setSuspendingDuration(value);
 
   }
   function handleClose() {
-    setSuspending(false);
     setSuspendingDuration("");
     setSuspendingUserId(null);
 
@@ -142,12 +135,12 @@ export function AdminUsersPage() {
           </tbody>
         </table>
       </div>
-      {!suspending && changeUserStatus.isError && (
+      {suspendingUserId === null && changeUserStatus.isError && (
         <p className="error" role="alert">
           {getErrorMessage(changeUserStatus.error)}
         </p>
       )}
-      {suspending && suspendingUserId && (
+      {suspendingUserId !== null && (
         <UserFormModal
           duration={suspendingDuration}
           submitError={
@@ -164,9 +157,7 @@ export function AdminUsersPage() {
         />
       )}
 
-      <BackToAdminButton>
-
-      </BackToAdminButton>
+      <BackToAdminButton/>
 
     </main>
   );
