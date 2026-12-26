@@ -14,18 +14,29 @@ export function Slider({ maxAllowed, priceRange, onPriceChange }: SliderProps) {
   const track = useRef<HTMLDivElement>(null);
   const [draft, setDraft] = useState<PriceRange | null>(null);
   const isDragging = useRef(false);
-  
+
   const range = draft ?? priceRange;
 
-  const minPrice = range.min;
-  const maxPrice = range.max;
-  const minPosition = (minPrice / maxAllowed) * 100;
-  const maxPosition = (maxPrice / maxAllowed) * 100;
+  const gap = maxAllowed > 100 ? 100 : Math.min(1, maxAllowed);
 
-  function fitTrack(value: number, min: number, max: number) {
-    if (value > max) return max;
-    if (value < min) return min;
-    return value
+  const left = range.min / maxAllowed * 100;
+  const right = range.max / maxAllowed * 100;
+
+
+  function bounds(handle: Handle) {
+    return handle === "min"
+      ? { low: 0, high: range.max - gap }
+      : { low: range.min + gap, high: maxAllowed };
+  }
+
+  function move(handle: Handle, price: number) {
+    const { low, high } = bounds(handle);
+    const value = Math.max(low, Math.min(high, price));
+
+    return {
+      ...range,
+      [handle]: Math.round(value * 100) / 100
+    };
   }
 
   function handlePointerDown(event: PointerEvent<HTMLDivElement>) {
@@ -38,7 +49,7 @@ export function Slider({ maxAllowed, priceRange, onPriceChange }: SliderProps) {
     isDragging.current = false;
     if (!track.current) return;
 
-    if(draft) onPriceChange(draft);
+    if (draft) onPriceChange(draft);
 
     event.currentTarget.releasePointerCapture(event.pointerId);
   }
@@ -49,27 +60,16 @@ export function Slider({ maxAllowed, priceRange, onPriceChange }: SliderProps) {
     if (!isDragging.current) return;
 
     const rect = track.current.getBoundingClientRect();
+    if (!rect?.width) return;
 
-    const pointerX = event.clientX - rect.left;
-
-    const position = fitTrack(pointerX, 0, rect.width)
-    const price = (position / rect.width) * maxAllowed;
+    const fraction = (event.clientX - rect.left) / rect.width;
+    const price = fraction * maxAllowed;
 
     if (event.currentTarget.className === "slider-min") {
-      setDraft({
-        ...range,
-        min: Math.min(price, maxPrice - 100)
-      })
-
+      setDraft(move("min", price));
     } else if (event.currentTarget.className === "slider-max") {
-
-      setDraft({
-        ...range,
-        max: Math.max(price, minPrice + 100)
-      })
-
+      setDraft(move("max", price));
     }
-
   }
 
   return (
@@ -81,13 +81,13 @@ export function Slider({ maxAllowed, priceRange, onPriceChange }: SliderProps) {
           onPointerMove={(event) => handlePointerMove(event)}
           onPointerUp={(event) => handlePointerUp(event)}
 
-          style={{ left: ` ${minPosition}%` }}
+          style={{ left: ` ${left}%` }}
         ></div>
 
         <div className="slider-active"
           style={{
-            left: `${minPosition}%`,
-            width: `${maxPosition - minPosition}%`
+            left: `${left}%`,
+            width: `${right - left}%`
           }}
         >
 
@@ -98,10 +98,10 @@ export function Slider({ maxAllowed, priceRange, onPriceChange }: SliderProps) {
           onPointerMove={(event) => handlePointerMove(event)}
           onPointerUp={(event) => handlePointerUp(event)}
 
-          style={{ left: ` ${maxPosition}%` }}
+          style={{ left: ` ${right}%` }}
         ></div>
-        <p>{Math.round(minPrice)}</p>
-        <p>{Math.round(maxPrice)}</p>
+        <p>{range.min}</p>
+        <p>{range.max}</p>
 
       </div>
     </>
