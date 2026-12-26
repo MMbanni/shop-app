@@ -16,13 +16,13 @@ public class UserController {
 
     private final UserService userService;
     private final UserMapper userMapper;
-    private final EmailChangeService emailChangeService;
+    private final EmailService emailService;
 
 
-    public UserController(UserService userService, UserMapper userMapper, EmailChangeService emailChangeService) {
+    public UserController(UserService userService, UserMapper userMapper, EmailService emailService) {
         this.userService = userService;
         this.userMapper = userMapper;
-        this.emailChangeService = emailChangeService;
+        this.emailService = emailService;
     }
 
     // Requires admin role
@@ -78,13 +78,13 @@ public class UserController {
 
     @PostMapping("/me/email/request")
     public ResponseEntity<Void> requestEmail(Authentication auth, @Valid @RequestBody EmailRequestDto body, HttpServletRequest request) {
-        emailChangeService.request(getCurrentUserId(auth), body.email(), body.password(), request.getRemoteAddr());
+        emailService.request(getCurrentUserId(auth), body.email(), body.password(), request.getRemoteAddr());
         return ResponseEntity.noContent().build();
     }
 
     @PostMapping("/me/email/confirm")
     public ResponseEntity<Void> confirmEmail(Authentication auth, @Valid @RequestBody Verification body) {
-        emailChangeService.confirm(getCurrentUserId(auth), body.code());
+        emailService.confirm(getCurrentUserId(auth), body.code());
         return ResponseEntity.noContent().build();
     }
 

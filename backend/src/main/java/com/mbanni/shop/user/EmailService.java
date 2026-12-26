@@ -25,17 +25,17 @@ import java.util.Locale;
 import java.util.UUID;
 
 @Service
-public class EmailChangeService {
+public class EmailService {
     private final UserRepository userRepository;
     private final PasswordEncoder passwordsEncoder;
     private final LoginRateLimiter rateLimiter;
     private final ObjectProvider<JavaMailSender> mailProvider;
     private final Clock clock;
     private final String from;
-    private static final Logger log = LoggerFactory.getLogger(EmailChangeService.class);
+    private static final Logger log = LoggerFactory.getLogger(EmailService.class);
 
-    public EmailChangeService(UserRepository users, PasswordEncoder passwords, LoginRateLimiter rateLimiter,
-                              ObjectProvider<JavaMailSender> mailProvider, Clock clock, @Value("${account.mail.from:}") String from) {
+    public EmailService(UserRepository users, PasswordEncoder passwords, LoginRateLimiter rateLimiter,
+                        ObjectProvider<JavaMailSender> mailProvider, Clock clock, @Value("${account.mail.from:}") String from) {
         this.userRepository = users;
         this.passwordsEncoder = passwords;
         this.rateLimiter = rateLimiter;
