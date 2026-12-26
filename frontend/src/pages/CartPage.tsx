@@ -120,8 +120,11 @@ export function CartPage() {
   const checkoutErrorsByItemId =
     mapProblemsByCartItemId(checkoutItemErrors);
 
-  const hasCheckoutItemErrors =
-    checkoutErrorsByItemId.size > 0;
+  function hasVisibleError(errors: Map<number, CartItemProblem>) {
+    return sortedItems.some(item => errors.has(item.cartItemId));
+  }
+
+  const hasCheckoutItemErrors = checkoutErrorsByItemId.size > 0;
 
   /*
 * An update/remove error that cannot be connected
@@ -129,12 +132,12 @@ export function CartPage() {
 */
 
   const getGeneralActionError = () => {
-    if (updateMutation.isError && updateItemErrors.length === 0) {
-      return updateMutation.error.message;
+    if (updateMutation.isError && !hasVisibleError(updateErrorsByItemId)) {
+      return updateItemErrors[0]?.detail ?? getErrorMessage(updateMutation.error);
     }
 
-    if (removeMutation.isError && removeItemErrors.length === 0) {
-      return removeMutation.error.message;
+    if (removeMutation.isError && !hasVisibleError(removeErrorsByItemId)) {
+      return removeItemErrors[0]?.detail ?? getErrorMessage(removeMutation.error);
     }
 
     return null;
