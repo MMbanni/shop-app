@@ -13,7 +13,6 @@ type Handle = keyof PriceRange;
 export function Slider({ maxAllowed, priceRange, onPriceChange }: SliderProps) {
   const track = useRef<HTMLDivElement>(null);
   const [draft, setDraft] = useState<PriceRange | null>(null);
-  const isDragging = useRef(false);
 
   const range = draft ?? priceRange;
 
@@ -39,37 +38,20 @@ export function Slider({ maxAllowed, priceRange, onPriceChange }: SliderProps) {
     };
   }
 
-  function handlePointerDown(event: PointerEvent<HTMLDivElement>) {
-    isDragging.current = true;
-
-    event.currentTarget.setPointerCapture(event.pointerId);
-  }
-
   function handlePointerUp(event: PointerEvent<HTMLDivElement>) {
-    isDragging.current = false;
-    if (!track.current) return;
-
     if (draft) onPriceChange(draft);
-
-    event.currentTarget.releasePointerCapture(event.pointerId);
+    setDraft(null);
   }
 
 
-  function handlePointerMove(event: PointerEvent<HTMLDivElement>) {
+  function handlePointerMove(event: PointerEvent<HTMLDivElement>, handle: Handle) {
     if (!track.current) return;
-    if (!isDragging.current) return;
 
     const rect = track.current.getBoundingClientRect();
     if (!rect?.width) return;
 
     const fraction = (event.clientX - rect.left) / rect.width;
-    const price = fraction * maxAllowed;
-
-    if (event.currentTarget.className === "slider-min") {
-      setDraft(move("min", price));
-    } else if (event.currentTarget.className === "slider-max") {
-      setDraft(move("max", price));
-    }
+    setDraft(move(handle, fraction * maxAllowed));
   }
 
   return (
@@ -77,9 +59,15 @@ export function Slider({ maxAllowed, priceRange, onPriceChange }: SliderProps) {
       <div ref={track} className="slider-track">
         <div
           className="slider-min"
-          onPointerDown={(event) => handlePointerDown(event)}
-          onPointerMove={(event) => handlePointerMove(event)}
-          onPointerUp={(event) => handlePointerUp(event)}
+          onPointerDown={event => {
+            if (event.isPrimary && event.button === 0) {
+              event.currentTarget.setPointerCapture(event.pointerId);
+            }
+          }}
+          onPointerMove={event => handlePointerMove(event, "min")}
+          onPointerUp={handlePointerUp}
+          onPointerCancel={() => setDraft(null)}
+          onLostPointerCapture={() => setDraft(null)}
 
           style={{ left: ` ${left}%` }}
         ></div>
@@ -94,9 +82,15 @@ export function Slider({ maxAllowed, priceRange, onPriceChange }: SliderProps) {
         </div>
 
         <div className="slider-max"
-          onPointerDown={(event) => handlePointerDown(event)}
-          onPointerMove={(event) => handlePointerMove(event)}
-          onPointerUp={(event) => handlePointerUp(event)}
+          onPointerDown={event => {
+            if (event.isPrimary && event.button === 0) {
+              event.currentTarget.setPointerCapture(event.pointerId);
+            }
+          }}
+          onPointerMove={event => handlePointerMove(event, "max")}
+          onPointerUp={handlePointerUp}
+          onPointerCancel={() => setDraft(null)}
+          onLostPointerCapture={() => setDraft(null)}
 
           style={{ left: ` ${right}%` }}
         ></div>
