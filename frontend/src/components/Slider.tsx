@@ -11,19 +11,14 @@ type SliderProps = {
 type Handle = keyof PriceRange;
 
 export function Slider({ maxAllowed, priceRange, onPriceChange }: SliderProps) {
-  const [draftRange, setDraftRange] = useState<PriceRange>(priceRange);
-  const draftRef = useRef(priceRange);
-
-  function updateDraft(next: PriceRange) {
-  draftRef.current = next;
-  setDraftRange(next);
-}
-
-  const sliderRef = useRef<HTMLDivElement>(null);
+  const track = useRef<HTMLDivElement>(null);
+  const [draft, setDraft] = useState<PriceRange | null>(null);
   const isDragging = useRef(false);
+  
+  const range = draft ?? priceRange;
 
-  const minPrice = draftRange.min;
-  const maxPrice = draftRange.max;
+  const minPrice = range.min;
+  const maxPrice = range.max;
   const minPosition = (minPrice / maxAllowed) * 100;
   const maxPosition = (maxPrice / maxAllowed) * 100;
 
@@ -41,19 +36,19 @@ export function Slider({ maxAllowed, priceRange, onPriceChange }: SliderProps) {
 
   function handlePointerUp(event: PointerEvent<HTMLDivElement>) {
     isDragging.current = false;
-    if (!sliderRef.current) return;
+    if (!track.current) return;
 
-    onPriceChange(draftRef.current)
+    if(draft) onPriceChange(draft);
 
     event.currentTarget.releasePointerCapture(event.pointerId);
   }
 
 
   function handlePointerMove(event: PointerEvent<HTMLDivElement>) {
-    if (!sliderRef.current) return;
+    if (!track.current) return;
     if (!isDragging.current) return;
 
-    const rect = sliderRef.current.getBoundingClientRect();
+    const rect = track.current.getBoundingClientRect();
 
     const pointerX = event.clientX - rect.left;
 
@@ -61,15 +56,15 @@ export function Slider({ maxAllowed, priceRange, onPriceChange }: SliderProps) {
     const price = (position / rect.width) * maxAllowed;
 
     if (event.currentTarget.className === "slider-min") {
-      updateDraft({
-        ...draftRef.current,
+      setDraft({
+        ...range,
         min: Math.min(price, maxPrice - 100)
       })
 
     } else if (event.currentTarget.className === "slider-max") {
 
-      updateDraft({
-        ...draftRef.current,
+      setDraft({
+        ...range,
         max: Math.max(price, minPrice + 100)
       })
 
@@ -79,7 +74,7 @@ export function Slider({ maxAllowed, priceRange, onPriceChange }: SliderProps) {
 
   return (
     <>
-      <div ref={sliderRef} className="slider-track">
+      <div ref={track} className="slider-track">
         <div
           className="slider-min"
           onPointerDown={(event) => handlePointerDown(event)}
