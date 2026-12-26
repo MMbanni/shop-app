@@ -3,10 +3,7 @@ import { useMutation, useQuery } from "@tanstack/react-query";
 import { useAuth } from "../context/AuthContext";
 import { api } from "../lib/api";
 import { getErrorMessage, getFieldErrors } from "../lib/ApiError";
-import { money } from "../lib/money";
 import "./AccountPage.css";
-import { Link } from "react-router-dom";
-import { ChoiceCard } from "../components/ChoiceCard";
 
 
 type FormProps = {
@@ -73,7 +70,6 @@ export function UserInfoPage() {
 
 function Account({ id }: { id: number }) {
 
-  const [page, setPage] = useState(0);
   const [newEmail, setNewEmail] = useState("");
   const [pendingEmail, setPendingEmail] = useState<string | null>(null);
   const [emailNotice, setEmailNotice] = useState("");
@@ -84,11 +80,6 @@ function Account({ id }: { id: number }) {
     queryFn: api.me,
   });
 
-
-  const orders = useQuery({
-    queryKey: ["customer-orders", id, page],
-    queryFn: () => api.myOrders(page),
-  });
 
   return (
     <main className="page-shell narrow account-page">
