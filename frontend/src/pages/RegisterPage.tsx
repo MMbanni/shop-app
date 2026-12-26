@@ -1,7 +1,7 @@
 import { FormEvent, useState } from "react";
 import { Link, useNavigate } from "react-router-dom";
 import { useAuth } from "../context/AuthContext";
-import { getApiError, getErrorMessage } from "../lib/ApiError";
+import { getApiError, getErrorMessage, getFieldErrors } from "../lib/ApiError";
 import "./AuthPages.css"
 export function RegisterPage() {
   const { register } = useAuth();
@@ -25,10 +25,11 @@ export function RegisterPage() {
         navigate("/products");
       }
     } catch (caughtError) {
-      const fieldErrors = getApiError(caughtError)?.errors;
+      const fieldErrors = getFieldErrors(caughtError);
 
       setError(
-        fieldErrors?.[0].message ?? getErrorMessage(caughtError)
+        Object.values(fieldErrors).find(Boolean) ?? getErrorMessage(caughtError)
+
       );
     } finally {
       setIsSubmitting(false);
