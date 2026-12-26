@@ -1,12 +1,15 @@
-import React, { useRef, useState } from "react";
-import "./ProductFilter.css"
+import { useRef, useState, type PointerEvent } from "react";
 import { PriceRange } from "../types/product";
+import "./ProductFilter.css"
 
 type SliderProps = {
   maxAllowed: number;
   priceRange: PriceRange;
   onPriceChange: (range: PriceRange) => void;
 };
+
+type Handle = keyof PriceRange;
+
 export function Slider({ maxAllowed, priceRange, onPriceChange }: SliderProps) {
   const [draftRange, setDraftRange] = useState<PriceRange>(priceRange);
   const draftRef = useRef(priceRange);
@@ -30,23 +33,13 @@ export function Slider({ maxAllowed, priceRange, onPriceChange }: SliderProps) {
     return value
   }
 
-  function clampMin(value: number, max: number) {
-    if (value >= max) return max;
-    return value;
-  }
-
-  function clampMax(value: number, min: number) {
-    if (value <= min) return min;
-    return value;
-  }
-
-  function handlePointerDown(event: React.PointerEvent<HTMLDivElement>) {
+  function handlePointerDown(event: PointerEvent<HTMLDivElement>) {
     isDragging.current = true;
 
     event.currentTarget.setPointerCapture(event.pointerId);
   }
 
-  function handlePointerUp(event: React.PointerEvent<HTMLDivElement>) {
+  function handlePointerUp(event: PointerEvent<HTMLDivElement>) {
     isDragging.current = false;
     if (!sliderRef.current) return;
 
@@ -56,7 +49,7 @@ export function Slider({ maxAllowed, priceRange, onPriceChange }: SliderProps) {
   }
 
 
-  function handlePointerMove(event: React.PointerEvent<HTMLDivElement>) {
+  function handlePointerMove(event: PointerEvent<HTMLDivElement>) {
     if (!sliderRef.current) return;
     if (!isDragging.current) return;
 
