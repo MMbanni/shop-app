@@ -80,7 +80,6 @@ export function ProductsPage() {
       {catalog.data?.length === 0 && <p>No products are available yet.</p>}
 
       {!!catalog.data?.length && (
-
         <div className="products-container">
           <ProductFilter
             filters={filters}
@@ -90,9 +89,16 @@ export function ProductsPage() {
             priceRange={effectiveRange}
             onPriceChange={setPriceQuery}
           />
-          <section className="product-grid">                      
+
+          <section className="product-grid">
+            {results.isPending && <p>Loading products...</p>}
+            {results.isError && (
+              <div role="alert">
+                <p className="error">{getErrorMessage(results.error)}</p>
+                <button className="button ghost" onClick={() => results.refetch()}>Retry</button>
+              </div>
+            )}
             {results.data?.length === 0 && <p>No products found, please widen your search</p>}
-            {results.isLoading && <p>Loading products...</p>}
             
             {results.data?.map((product) =>
               <ProductCard
