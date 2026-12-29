@@ -78,13 +78,19 @@ public class UserController {
 
     @PostMapping("/me/email/request")
     public ResponseEntity<Void> requestEmail(Authentication auth, @Valid @RequestBody EmailRequestDto body, HttpServletRequest request) {
-        emailService.request(getCurrentUserId(auth), body.email(), body.password(), request.getRemoteAddr());
+        emailService.requestChange(getCurrentUserId(auth), body.email(), body.password(), request.getRemoteAddr());
         return ResponseEntity.noContent().build();
     }
 
     @PostMapping("/me/email/confirm")
     public ResponseEntity<Void> confirmEmail(Authentication auth, @Valid @RequestBody Verification body) {
         emailService.confirm(getCurrentUserId(auth), body.code());
+        return ResponseEntity.noContent().build();
+    }
+
+    @PostMapping("/contact")
+    public ResponseEntity<Void> contactUs(@Valid @RequestBody ContactRequest body) {
+        emailService.contactUs(body.email(), body.message());
         return ResponseEntity.noContent().build();
     }
 

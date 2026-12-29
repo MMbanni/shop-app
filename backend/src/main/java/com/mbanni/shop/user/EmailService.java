@@ -3,6 +3,7 @@ package com.mbanni.shop.user;
 import com.mbanni.shop.common.exception.BusinessException;
 import com.mbanni.shop.common.exception.ErrorCode;
 import com.mbanni.shop.login.LoginRateLimiter;
+import com.mbanni.shop.user.dto.ContactRequest;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.ObjectProvider;
@@ -44,8 +45,19 @@ public class EmailService {
         this.from = from;
     }
 
+    public void contactUs(String email, String message){
+        JavaMailSender sender = mailProvider.getIfAvailable();
+
+        if (sender == null) {
+            throw invalid("Email delivery is unavailable.");
+        }
+
+        send(sender, from, email, message);
+        send(sender,email, "Thank you for contacting us", "Your message has been received. We will respond to you shortly" );
+    }
+
     @Transactional
-    public void request(long id, String email, String password, String ip) {
+    public void requestChange(long id, String email, String password, String ip) {
         rateLimiter.checkEmailChangeAllowed(id, ip);
 
         User user = locked(id);
